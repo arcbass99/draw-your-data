@@ -1,0 +1,137 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { App } from '@/app/App';
+import { useProjectStore } from '@/store/useProjectStore';
+import { COLOR_SCHEME_STORAGE_KEY, useUiStore } from '@/store/useUiStore';
+
+describe('Draw Your Data — Shell, Branding, Ergonomics & Empty State', () => {
+  beforeEach(() => {
+    cleanup();
+    window.localStorage.removeItem(COLOR_SCHEME_STORAGE_KEY);
+    useProjectStore.getState().resetProject();
+    useProjectStore.temporal.getState().clear();
+    useUiStore.getState().resetUiState();
+  });
+
+  it('renders The Stage Empty State with 3 quick-start triggers and 4 Control Deck tabs', () => {
+    render(<App />);
+
+    const canvasFrame = document.getElementById('imd-stage-canvas-frame');
+    expect(canvasFrame).not.toBeNull();
+    const stageQueries = within(canvasFrame!);
+
+    // 3 quick-start triggers inside Empty State (and NO duplicate triggers in DataTab)
+    expect(stageQueries.getByRole('button', { name: /Data Contoh/i })).toBeTruthy();
+    expect(stageQueries.getByRole('button', { name: /Paste Data/i })).toBeTruthy();
+    expect(stageQueries.getByRole('button', { name: /Mulai dari Nol/i })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /Data Contoh/i })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Mulai dari Nol/i })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /Perluas Tabel/i })).toBeNull();
+
+    // 4 horizontal Control Deck tabs
+    expect(screen.getByRole('tab', { name: 'Data' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Tipe Grafik' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Gaya' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Analisis' })).toBeTruthy();
+  });
+
+  it('loads sample data into pure SVG #imd-export-root with <tspan> and reverts cleanly on Undo without changing UI tab or theme', () => {
+    render(<App />);
+
+    // Switch app UI theme to dark and switch to Gaya tab first
+    act(() => {
+      useUiStore.getState().setAppThemePreference('dark');
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Gaya' }));
+
+    // Canvas should STILL be light (#FFFFFF) even though App UI is dark!
+    const canvasFrame = document.getElementById('imd-stage-canvas-frame')!;
+    expect(canvasFrame.getAttribute('data-canvas-scheme')).toBe('light');
+    expect(document.documentElement.dataset.appTheme).toBe('dark');
+
+    // Click "Data Contoh" inside Empty State
+    fireEvent.click(within(canvasFrame).getByRole('button', { name: /Data Contoh/i }));
+
+    // Unified export SVG root must render with pure SVG <tspan> subscript ("2" from CO_{2})
+    const svgRoot = document.getElementById('imd-export-root');
+    expect(svgRoot).not.toBeNull();
+    expect(svgRoot?.getAttribute('viewBox')).toBe('0 0 1600 900');
+    const tspans = svgRoot?.querySelectorAll('tspan') ?? [];
+    expect(tspans.length).toBeGreaterThan(0);
+
+    // Click Undo in FloatingBar -> reverts to Empty State, while UI theme & active tab stay intact
+    fireEvent.click(screen.getByRole('button', { name: /Urungkan/i }));
+    expect(document.getElementById('imd-export-root')).toBeNull();
+    expect(within(canvasFrame).getByRole('button', { name: /Data Contoh/i })).toBeTruthy();
+    expect(useUiStore.getState().resolvedAppTheme).toBe('dark');
+    expect(useUiStore.getState().activeTab).toBe('style');
+  });
+
+  it('switches to editable empty table on "Mulai dari Nol" and supports independent canvas dark background', () => {
+    render(<App />);
+
+    const canvasFrame = document.getElementById('imd-stage-canvas-frame')!;
+    fireEvent.click(within(canvasFrame).getByRole('button', { name: /Mulai dari Nol/i }));
+    expect(useProjectStore.getState().hasStarted).toBe(true);
+    expect(useUiStore.getState().activeTab).toBe('data');
+    expect(document.getElementById('imd-export-root')).not.toBeNull();
+
+    // Switch to Gaya tab and set Canvas Background to Slide Gelap while App UI stays Light
+    act(() => {
+      useUiStore.getState().setAppThemePreference('light');
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Gaya' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Slide Gelap' }));
+
+    expect(canvasFrame.getAttribute('data-canvas-scheme')).toBe('dark');
+    expect(document.documentElement.dataset.appTheme).toBe('light');
+  });
+
+  it('imports pasted TSV data via Paste Data modal and renders pure SVG preview', async () => {
+    render(<App />);
+
+    // Verify Draw Your Data brand and developer attribution link
+    expect(screen.getByText('Draw Your Data')).toBeTruthy();
+    const devLink = screen.getByRole('link', { name: 'Nafis' });
+    expect(devLink.getAttribute('href')).toBe('https://im-nafis.vercel.app/');
+
+    const canvasFrame = document.getElementById('imd-stage-canvas-frame')!;
+    fireEvent.click(within(canvasFrame).getByRole('button', { name: /Paste Data/i }));
+
+    const textarea = await screen.findByLabelText(/Data Tabular/i, {}, { timeout: 5000 });
+    fireEvent.change(textarea, {
+      target: { value: 'Bulan\tNilai\nJan\t10\nFeb\t25' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Muat ke Kanvas/i }));
+
+    expect(useProjectStore.getState().project.dataset.rows).toHaveLength(2);
+    expect(document.getElementById('imd-export-root')).not.toBeNull();
+  });
+
+  it('shows editor-only hover tooltip outside #imd-export-root and supports Dual Y-Axis on ComboChart', () => {
+    render(<App />);
+    act(() => {
+      useProjectStore.getState().loadSampleData('quarterly-revenue-presentation');
+    });
+
+    const svg = document.getElementById('imd-export-root')!;
+    const barEl = svg.querySelector('[data-tooltip]') as Element | null;
+    expect(barEl).not.toBeNull();
+
+    // Pointer hover shows floating editor tooltip outside #imd-export-root
+    fireEvent.pointerMove(barEl!, { clientX: 200, clientY: 160 });
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip.textContent).toBe(barEl!.getAttribute('data-tooltip'));
+    expect(svg.contains(tooltip)).toBe(false);
+
+    // Switch to Combo chart and enable Dual Y-Axis in Analisis tab
+    fireEvent.click(screen.getByRole('tab', { name: 'Tipe Grafik' }));
+    fireEvent.click(screen.getByRole('button', { name: /Combo/i }));
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Analisis' }));
+    const dualYToggle = screen.getByRole('checkbox', { name: /Sumbu Y Kanan/i });
+    fireEvent.click(dualYToggle);
+
+    expect(svg.querySelectorAll('[data-y2-tick]').length).toBeGreaterThan(0);
+  });
+});

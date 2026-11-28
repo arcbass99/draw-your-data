@@ -1,0 +1,377 @@
+@import "tailwindcss";
+
+/*
+ * Draw Your Data — Global Design Tokens & Platform CSS Rules
+ *
+ * Follows modern-web-guidance:
+ * - `dark-mode-toggle`: base `color-scheme: light dark` mapped to `<meta name="color-scheme">`
+ *   via `:has(...)` plus fallback custom properties for browsers without `light-dark()`.
+ * - `component-specific-light-dark-theme`: Canvas surface isolates its own `color-scheme: only light/dark`
+ *   strictly decoupled from App UI theme, and never sets `color-scheme` when transparent.
+ * - `dialog`: Native `<dialog>` top-layer scroll containment via `overscroll-behavior: contain`
+ *   and scoped `dialog[open]` styling.
+ * - `tabs` & `toolbar`: Accessible ARIA-driven active indicators, forced-colors safe borders,
+ *   and accessible minimum target sizes.
+ */
+
+:root {
+  /* Light tokens */
+  --imd-bg-stage-light: #f1f5f9;
+  --imd-bg-deck-light: #ffffff;
+  --imd-bg-surface-light: #f8fafc;
+  --imd-bg-elevated-light: #ffffff;
+  --imd-bg-hover-light: #e2e8f0;
+  --imd-bg-active-light: #dbeafe;
+  --imd-border-light: #cbd5e1;
+  --imd-border-subtle-light: #e2e8f0;
+  --imd-text-primary-light: #0f172a;
+  --imd-text-secondary-light: #475569;
+  --imd-text-muted-light: #64748b;
+  --imd-accent-light: #2563eb;
+  --imd-accent-hover-light: #1d4ed8;
+  --imd-accent-text-light: #ffffff;
+  --imd-dot-light: #cbd5e1;
+
+  /* Dark tokens */
+  --imd-bg-stage-dark: #0b1120;
+  --imd-bg-deck-dark: #111827;
+  --imd-bg-surface-dark: #1e293b;
+  --imd-bg-elevated-dark: #172033;
+  --imd-bg-hover-dark: #334155;
+  --imd-bg-active-dark: #1e3a8a;
+  --imd-border-dark: #334155;
+  --imd-border-subtle-dark: #1f2937;
+  --imd-text-primary-dark: #f8fafc;
+  --imd-text-secondary-dark: #cbd5e1;
+  --imd-text-muted-dark: #94a3b8;
+  --imd-accent-dark: #60a5fa;
+  --imd-accent-hover-dark: #3b82f6;
+  --imd-accent-text-dark: #0b1120;
+  --imd-dot-dark: #263449;
+
+  /* Fallback default values (light) */
+  --imd-bg-stage: var(--imd-bg-stage-light);
+  --imd-bg-deck: var(--imd-bg-deck-light);
+  --imd-bg-surface: var(--imd-bg-surface-light);
+  --imd-bg-elevated: var(--imd-bg-elevated-light);
+  --imd-bg-hover: var(--imd-bg-hover-light);
+  --imd-bg-active: var(--imd-bg-active-light);
+  --imd-border: var(--imd-border-light);
+  --imd-border-subtle: var(--imd-border-subtle-light);
+  --imd-text-primary: var(--imd-text-primary-light);
+  --imd-text-secondary: var(--imd-text-secondary-light);
+  --imd-text-muted: var(--imd-text-muted-light);
+  --imd-accent: var(--imd-accent-light);
+  --imd-accent-hover: var(--imd-accent-hover-light);
+  --imd-accent-text: var(--imd-accent-text-light);
+  --imd-dot: var(--imd-dot-light);
+
+  @media (prefers-color-scheme: dark) {
+    --imd-bg-stage: var(--imd-bg-stage-dark);
+    --imd-bg-deck: var(--imd-bg-deck-dark);
+    --imd-bg-surface: var(--imd-bg-surface-dark);
+    --imd-bg-elevated: var(--imd-bg-elevated-dark);
+    --imd-bg-hover: var(--imd-bg-hover-dark);
+    --imd-bg-active: var(--imd-bg-active-dark);
+    --imd-border: var(--imd-border-dark);
+    --imd-border-subtle: var(--imd-border-subtle-dark);
+    --imd-text-primary: var(--imd-text-primary-dark);
+    --imd-text-secondary: var(--imd-text-secondary-dark);
+    --imd-text-muted: var(--imd-text-muted-dark);
+    --imd-accent: var(--imd-accent-dark);
+    --imd-accent-hover: var(--imd-accent-hover-dark);
+    --imd-accent-text: var(--imd-accent-text-dark);
+    --imd-dot: var(--imd-dot-dark);
+  }
+
+  /* Modern light-dark() driven dynamically by color-scheme */
+  @supports (color: light-dark(white, black)) {
+    --imd-bg-stage: light-dark(var(--imd-bg-stage-light), var(--imd-bg-stage-dark));
+    --imd-bg-deck: light-dark(var(--imd-bg-deck-light), var(--imd-bg-deck-dark));
+    --imd-bg-surface: light-dark(var(--imd-bg-surface-light), var(--imd-bg-surface-dark));
+    --imd-bg-elevated: light-dark(var(--imd-bg-elevated-light), var(--imd-bg-elevated-dark));
+    --imd-bg-hover: light-dark(var(--imd-bg-hover-light), var(--imd-bg-hover-dark));
+    --imd-bg-active: light-dark(var(--imd-bg-active-light), var(--imd-bg-active-dark));
+    --imd-border: light-dark(var(--imd-border-light), var(--imd-border-dark));
+    --imd-border-subtle: light-dark(var(--imd-border-subtle-light), var(--imd-border-subtle-dark));
+    --imd-text-primary: light-dark(var(--imd-text-primary-light), var(--imd-text-primary-dark));
+    --imd-text-secondary: light-dark(var(--imd-text-secondary-light), var(--imd-text-secondary-dark));
+    --imd-text-muted: light-dark(var(--imd-text-muted-light), var(--imd-text-muted-dark));
+    --imd-accent: light-dark(var(--imd-accent-light), var(--imd-accent-dark));
+    --imd-accent-hover: light-dark(var(--imd-accent-hover-light), var(--imd-accent-hover-dark));
+    --imd-accent-text: light-dark(var(--imd-accent-text-light), var(--imd-accent-text-dark));
+    --imd-dot: light-dark(var(--imd-dot-light), var(--imd-dot-dark));
+  }
+
+  /* Base MUST stay `light dark` so OS preference works even without JS */
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  font-family:
+    'Inter',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  accent-color: var(--imd-accent);
+  color: var(--imd-text-primary);
+  background-color: var(--imd-bg-stage);
+}
+
+/* Fallback override for browsers without light-dark() when user explicitly toggles */
+:root[data-app-theme="light"] {
+  --imd-bg-stage: var(--imd-bg-stage-light);
+  --imd-bg-deck: var(--imd-bg-deck-light);
+  --imd-bg-surface: var(--imd-bg-surface-light);
+  --imd-bg-elevated: var(--imd-bg-elevated-light);
+  --imd-bg-hover: var(--imd-bg-hover-light);
+  --imd-bg-active: var(--imd-bg-active-light);
+  --imd-border: var(--imd-border-light);
+  --imd-border-subtle: var(--imd-border-subtle-light);
+  --imd-text-primary: var(--imd-text-primary-light);
+  --imd-text-secondary: var(--imd-text-secondary-light);
+  --imd-text-muted: var(--imd-text-muted-light);
+  --imd-accent: var(--imd-accent-light);
+  --imd-accent-hover: var(--imd-accent-hover-light);
+  --imd-accent-text: var(--imd-accent-text-light);
+  --imd-dot: var(--imd-dot-light);
+}
+
+:root[data-app-theme="dark"] {
+  --imd-bg-stage: var(--imd-bg-stage-dark);
+  --imd-bg-deck: var(--imd-bg-deck-dark);
+  --imd-bg-surface: var(--imd-bg-surface-dark);
+  --imd-bg-elevated: var(--imd-bg-elevated-dark);
+  --imd-bg-hover: var(--imd-bg-hover-dark);
+  --imd-bg-active: var(--imd-bg-active-dark);
+  --imd-border: var(--imd-border-dark);
+  --imd-border-subtle: var(--imd-border-subtle-dark);
+  --imd-text-primary: var(--imd-text-primary-dark);
+  --imd-text-secondary: var(--imd-text-secondary-dark);
+  --imd-text-muted: var(--imd-text-muted-dark);
+  --imd-accent: var(--imd-accent-dark);
+  --imd-accent-hover: var(--imd-accent-hover-dark);
+  --imd-accent-text: var(--imd-accent-text-dark);
+  --imd-dot: var(--imd-dot-dark);
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background-color: var(--imd-bg-stage);
+  color: var(--imd-text-primary);
+}
+
+/* Subtle architectural dot-grid for The Stage */
+.imd-stage-grid {
+  background-color: var(--imd-bg-stage);
+  background-image: radial-gradient(circle, var(--imd-dot) 1.15px, transparent 1.15px);
+  background-size: 20px 20px;
+}
+
+/*
+ * Component-specific light/dark isolation for the Chart Canvas surface.
+ * Re-declares inherited `color` and `accent-color` because `light-dark()` resolves at computed-value time.
+ */
+.imd-canvas-surface[data-canvas-scheme="light"] {
+  color-scheme: only light;
+  color: #0f172a;
+  accent-color: #2563eb;
+}
+
+.imd-canvas-surface[data-canvas-scheme="dark"] {
+  color-scheme: only dark;
+  color: #f8fafc;
+  accent-color: #60a5fa;
+}
+
+/* Checkerboard preview backdrop for transparent export canvas (no color-scheme override without solid bg) */
+.imd-canvas-checkerboard {
+  background-color: #f8fafc;
+  background-image:
+    linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+    linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+/* Accessible focus outline across interactive controls */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--imd-accent);
+  outline-offset: 2px;
+}
+
+/* Toolbar semantics & accessible states */
+.imd-toolbar-btn {
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  border: 1px solid transparent;
+  color: var(--imd-text-primary);
+}
+
+@media (pointer: coarse) {
+  .imd-toolbar-btn {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+  }
+}
+
+@media (hover: hover) {
+  .imd-toolbar-btn:not([aria-disabled="true"]):hover {
+    background-color: var(--imd-bg-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .imd-toolbar-btn,
+  .imd-tab-btn {
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease;
+  }
+}
+
+.imd-toolbar-btn[aria-pressed="true"] {
+  background-color: var(--imd-bg-active);
+  border-color: var(--imd-accent);
+  color: var(--imd-accent);
+}
+
+.imd-toolbar-btn[aria-disabled="true"] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.imd-toolbar-separator {
+  display: inline-block;
+  inline-size: 0;
+  block-size: 1.25rem;
+  border-inline-start: 1px solid var(--imd-border);
+  margin-inline: 0.25rem;
+}
+
+@media (forced-colors: active) {
+  .imd-toolbar-btn[aria-pressed="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: ButtonText;
+  }
+}
+
+/* Tabs ARIA-driven underline (forced-colors safe, zero layout shift) */
+.imd-tab-btn {
+  position: relative;
+  min-block-size: 2.5rem;
+  color: var(--imd-text-secondary);
+}
+
+@media (hover: hover) {
+  .imd-tab-btn:hover {
+    color: var(--imd-text-primary);
+    background-color: var(--imd-bg-surface);
+  }
+}
+
+.imd-tab-btn[aria-selected="true"] {
+  color: var(--imd-accent);
+}
+
+.imd-tab-btn[aria-selected="true"]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--imd-accent);
+}
+
+/* Prevent hidden="until-found" (content-visibility: hidden) stacked panels from occluding pointer events */
+[role="tabpanel"][hidden] {
+  pointer-events: none;
+  block-size: 0;
+  min-block-size: 0;
+  z-index: 0;
+}
+
+/* Native <dialog> modal rules per modern-web-guidance */
+dialog.imd-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--imd-border);
+  border-radius: 0.875rem;
+  background-color: var(--imd-bg-elevated);
+  color: var(--imd-text-primary);
+  box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.35);
+  max-inline-size: min(92vw, 44rem);
+  max-block-size: 88dvh;
+}
+
+dialog.imd-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.imd-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.imd-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 42 / 0.52);
+  backdrop-filter: blur(3px);
+}
+
+/* Responsive accessible data table with sticky column & row headers */
+.imd-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.imd-data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.imd-data-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.imd-data-table thead th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+}
+
+.imd-data-table tbody th[scope="row"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--imd-bg-elevated);
+}

@@ -1,0 +1,193 @@
+import { create } from 'zustand';
+
+export type AppColorSchemePreference = 'system' | 'light' | 'dark';
+export type ResolvedAppTheme = 'light' | 'dark';
+export type ControlDeckTab = 'data' | 'chart-type' | 'style' | 'analysis';
+
+export const COLOR_SCHEME_STORAGE_KEY = 'imd-color-scheme';
+
+function getSystemTheme(): ResolvedAppTheme {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return 'light';
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function readStoredScheme(): AppColorSchemePreference {
+  if (typeof window === 'undefined') {
+    return 'system';
+  }
+  try {
+    const raw = window.localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
+    if (raw === 'light' || raw === 'dark') {
+      return raw;
+    }
+  } catch {
+    // Ignore storage access errors (e.g. privacy-restricted browsers)
+  }
+  return 'system';
+}
+
+export function applyColorSchemeToDocument(pref: AppColorSchemePreference): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const metaContent = pref === 'system' ? 'light dark' : pref;
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'color-scheme';
+    document.head.appendChild(meta);
+  }
+  meta.content = metaContent;
+
+  const resolved: ResolvedAppTheme = pref === 'system' ? getSystemTheme() : pref;
+  document.documentElement.dataset.appTheme = resolved;
+}
+
+function persistSchemePreference(pref: AppColorSchemePreference): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    if (pref === 'system') {
+      window.localStorage.removeItem(COLOR_SCHEME_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, pref);
+    }
+  } catch {
+    // Theme still applies in DOM even if persistence is blocked
+  }
+}
+
+export interface UiStoreState {
+  /** User color-scheme override ('system' removes override and follows OS preference) */
+  appThemePreference: AppColorSchemePreference;
+  /** Currently rendered app UI scheme ('light' | 'dark'), strictly separate from canvas background */
+  resolvedAppTheme: ResolvedAppTheme;
+  activeTab: ControlDeckTab;
+  activeChartId: string | null;
+  isTableExpanded: boolean;
+  isFullscreenPreview: boolean;
+  isPasteModalOpen: boolean;
+  isExportModalOpen: boolean;
+  isProjectsModalOpen: boolean;
+  isShareModalOpen: boolean;
+  isAnnotationMode: boolean;
+  selectedAnnotationId: string | null;
+  statusMessage: string;
+
+  setAppThemePreference: (pref: AppColorSchemePreference) => void;
+  toggleAppTheme: () => void;
+  syncThemeFromEnvironment: () => void;
+  setActiveTab: (tab: ControlDeckTab) => void;
+  setActiveChartId: (chartId: string | null) => void;
+  setTableExpanded: (expanded: boolean) => void;
+  setFullscreenPreview: (fullscreen: boolean) => void;
+  toggleFullscreenPreview: () => void;
+  setPasteModalOpen: (open: boolean) => void;
+  setExportModalOpen: (open: boolean) => void;
+  setProjectsModalOpen: (open: boolean) => void;
+  setShareModalOpen: (open: boolean) => void;
+  setAnnotationMode: (active: boolean) => void;
+  toggleAnnotationMode: () => void;
+  setSelectedAnnotationId: (id: string | null) => void;
+  announceStatus: (message: string) => void;
+  resetUiState: () => void;
+}
+
+function getInitialThemeState(): {
+  appThemePreference: AppColorSchemePreference;
+  resolvedAppTheme: ResolvedAppTheme;
+} {
+  const pref = readStoredScheme();
+  const resolved: ResolvedAppTheme = pref === 'system' ? getSystemTheme() : pref;
+  return { appThemePreference: pref, resolvedAppTheme: resolved };
+}
+
+const initialTheme = getInitialThemeState();
+
+export const useUiStore = create<UiStoreState>((set, get) => ({
+  appThemePreference: initialTheme.appThemePreference,
+  resolvedAppTheme: initialTheme.resolvedAppTheme,
+  activeTab: 'data',
+  activeChartId: 'chart_1',
+  isTableExpanded: false,
+  isFullscreenPreview: false,
+  isPasteModalOpen: false,
+  isExportModalOpen: false,
+  isProjectsModalOpen: false,
+  isShareModalOpen: false,
+  isAnnotationMode: false,
+  selectedAnnotationId: null,
+  statusMessage: '',
+
+  setAppThemePreference: (pref) => {
+    persistSchemePreference(pref);
+    applyColorSchemeToDocument(pref);
+    const resolved: ResolvedAppTheme = pref === 'system' ? getSystemTheme() : pref;
+    set({ appThemePreference: pref, resolvedAppTheme: resolved });
+  },
+
+  /**
+   * Two-state toggle per modern-web-guidance `dark-mode-toggle`:
+   * Target is the opposite of the currently rendered scheme.
+   * If target matches the OS preference, remove the stored override (return to 'system').
+   * Otherwise pin the target literally.
+   */
+  toggleAppTheme: () => {
+    const currentRendered = get().resolvedAppTheme;
+    const target: ResolvedAppTheme = currentRendered === 'dark' ? 'light' : 'dark';
+    const systemTheme = getSystemTheme();
+    const nextPref: AppColorSchemePreference = target === systemTheme ? 'system' : target;
+    get().setAppThemePreference(nextPref);
+  },
+
+  syncThemeFromEnvironment: () => {
+    const pref = readStoredScheme();
+    const resolved: ResolvedAppTheme = pref === 'system' ? getSystemTheme() : pref;
+    applyColorSchemeToDocument(pref);
+    set({ appThemePreference: pref, resolvedAppTheme: resolved });
+  },
+
+  setActiveTab: (tab) => set({ activeTab: tab }),
+  setActiveChartId: (chartId) => set({ activeChartId: chartId }),
+  setTableExpanded: (expanded) => set({ isTableExpanded: expanded }),
+  setFullscreenPreview: (fullscreen) => set({ isFullscreenPreview: fullscreen }),
+  toggleFullscreenPreview: () =>
+    set((state) => ({ isFullscreenPreview: !state.isFullscreenPreview })),
+  setPasteModalOpen: (open) => set({ isPasteModalOpen: open }),
+  setExportModalOpen: (open) => set({ isExportModalOpen: open }),
+  setProjectsModalOpen: (open) => set({ isProjectsModalOpen: open }),
+  setShareModalOpen: (open) => set({ isShareModalOpen: open }),
+  setAnnotationMode: (active) =>
+    set({
+      isAnnotationMode: active,
+      ...(active ? {} : { selectedAnnotationId: null }),
+    }),
+  toggleAnnotationMode: () =>
+    set((state) => ({
+      isAnnotationMode: !state.isAnnotationMode,
+      selectedAnnotationId: !state.isAnnotationMode ? state.selectedAnnotationId : null,
+    })),
+  setSelectedAnnotationId: (id) => set({ selectedAnnotationId: id }),
+  announceStatus: (message) => set({ statusMessage: message }),
+
+  resetUiState: () => {
+    const fresh = getInitialThemeState();
+    set({
+      ...fresh,
+      activeTab: 'data',
+      activeChartId: 'chart_1',
+      isTableExpanded: false,
+      isFullscreenPreview: false,
+      isPasteModalOpen: false,
+      isExportModalOpen: false,
+      isProjectsModalOpen: false,
+      isShareModalOpen: false,
+      isAnnotationMode: false,
+      selectedAnnotationId: null,
+      statusMessage: '',
+    });
+  },
+}));

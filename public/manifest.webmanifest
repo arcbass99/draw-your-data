@@ -1,0 +1,17 @@
+{
+  "name": "Draw Your Data",
+  "short_name": "Draw Your Data",
+  "description": "Studio visualisasi data 100% client-side berbasis vektor SVG untuk presentasi dan publikasi ilmiah.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
