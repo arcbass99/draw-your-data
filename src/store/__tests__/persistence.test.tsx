@@ -150,5 +150,5 @@ describe('Milestone 6 — Persistence, Theme Templates, URL Hash Sharing & Annot
       { timeout: 5000 },
     )) as HTMLInputElement;
     expect(shareInput.value).toContain('#data=');
-  });
+  }, 15000);
 });

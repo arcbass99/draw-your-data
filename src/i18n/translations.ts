@@ -177,6 +177,14 @@ export interface Translations {
   bgTransparent: string;
   downloadPrefix: string;
   preparingText: string;
+  supportPreTitle: string;
+  supportPreCta: string;
+  postDownloadHeading: string;
+  postDownloadSupportTitle: string;
+  postDownloadSupportBody: string;
+  postDownloadSupportCta: string;
+  exportAnotherBtn: string;
+  doneBtn: string;
 
   projectsModalTitle: string;
   projectsModalDesc: string;
@@ -391,6 +399,16 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     bgTransparent: 'Transparan',
     downloadPrefix: 'Unduh',
     preparingText: 'Menyiapkan...',
+    supportPreTitle:
+      'Suka dengan Draw Your Data? Traktir kopi biar developer makin semangat berkarya.',
+    supportPreCta: 'Dukung di Trakteer',
+    postDownloadHeading: 'Grafik Berhasil Diunduh!',
+    postDownloadSupportTitle: 'Grafik siap dipakai! Mau traktir developer?',
+    postDownloadSupportBody:
+      'Draw Your Data dibuat gratis tanpa watermark. Dukungan kecil dari Anda bikin developer makin semangat mengembangkan fitur baru berikutnya.',
+    postDownloadSupportCta: 'Traktir Kopi di Trakteer',
+    exportAnotherBtn: 'Ekspor Format Lain',
+    doneBtn: 'Selesai',
 
     projectsModalTitle: 'Manajer Proyek Lokal & Template Tema',
     projectsModalDesc:
@@ -607,6 +625,16 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     bgTransparent: 'Transparent',
     downloadPrefix: 'Download',
     preparingText: 'Preparing...',
+    supportPreTitle:
+      'Enjoying Draw Your Data? Buy the developer a coffee to keep new features coming.',
+    supportPreCta: 'Support on Trakteer',
+    postDownloadHeading: 'Chart Downloaded!',
+    postDownloadSupportTitle: 'Your chart is ready! Support the developer?',
+    postDownloadSupportBody:
+      'Draw Your Data is free with zero watermarks. Even a small tip keeps the developer energized to build more helpful features.',
+    postDownloadSupportCta: 'Buy a Coffee on Trakteer',
+    exportAnotherBtn: 'Export Another Format',
+    doneBtn: 'Done',
 
     projectsModalTitle: 'Local Project Manager & Theme Templates',
     projectsModalDesc:

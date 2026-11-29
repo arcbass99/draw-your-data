@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import {
   Check,
+  CheckCircle2,
+  Coffee,
   Copy,
   Download,
+  ExternalLink,
   FileCode2,
   FileImage,
   FileText,
@@ -35,6 +38,8 @@ const FORMAT_OPTIONS: {
   { id: 'pdf', label: 'Vector PDF', taglineId: 'Siap cetak jurnal/skripsi', taglineEn: 'Print-ready journal/thesis', icon: FileText },
 ];
 
+const TRAKTEER_URL = 'https://trakteer.id/nafisalfa';
+
 export function ExportModal() {
   const { t, locale } = useT();
   const open = useUiStore((s) => s.isExportModalOpen);
@@ -51,6 +56,7 @@ export function ExportModal() {
     useState<ExportBackgroundMode>('match-canvas');
   const [busyAction, setBusyAction] = useState<'download' | 'copy' | null>(null);
   const [copiedOk, setCopiedOk] = useState(false);
+  const [downloadedFilename, setDownloadedFilename] = useState<string | null>(null);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
   const getExportSvg = (): SVGSVGElement | null => {
@@ -61,6 +67,7 @@ export function ExportModal() {
   const handleClose = () => {
     setFeedbackError(null);
     setCopiedOk(false);
+    setDownloadedFilename(null);
     setExportModalOpen(false);
   };
 
@@ -114,8 +121,10 @@ export function ExportModal() {
           backgroundMode: backgroundMode === 'transparent' ? 'white' : backgroundMode,
         });
       }
-      announceStatus(`Berhasil mengekspor ${filename}`);
-      setExportModalOpen(false);
+      announceStatus(
+        locale === 'en' ? `Exported ${filename}` : `Berhasil mengekspor ${filename}`,
+      );
+      setDownloadedFilename(filename);
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Gagal mengekspor grafik.';
       setFeedbackError(msg);
@@ -144,9 +153,74 @@ export function ExportModal() {
     <ModalDialog
       open={open}
       onClose={handleClose}
-      title={t.exportModalTitle}
-      description={t.exportModalDesc}
+      title={downloadedFilename ? t.postDownloadHeading : t.exportModalTitle}
+      description={downloadedFilename ? undefined : t.exportModalDesc}
     >
+      {downloadedFilename ? (
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-3 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-3">
+            <CheckCircle2
+              className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400"
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[var(--imd-text-primary)]">
+                {t.postDownloadHeading}
+              </p>
+              <p className="truncate font-mono text-[11px] text-[var(--imd-text-secondary)]">
+                {downloadedFilename}
+              </p>
+            </div>
+          </div>
+
+          {/* Warm Post-Download Developer Support Card */}
+          <div className="flex flex-col gap-3 rounded-xl border border-amber-500/35 bg-amber-500/8 p-4">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                <Coffee className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[var(--imd-text-primary)]">
+                  {t.postDownloadSupportTitle}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--imd-text-secondary)]">
+                  {t.postDownloadSupportBody}
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <a
+                href={TRAKTEER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--imd-accent)] px-3.5 py-2 text-xs font-semibold text-[var(--imd-accent-text)] transition-colors hover:bg-[var(--imd-accent-hover)]"
+              >
+                <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.postDownloadSupportCta}</span>
+                <ExternalLink className="h-3 w-3 opacity-85" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setDownloadedFilename(null)}
+              className="rounded-lg border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
+            >
+              {t.exportAnotherBtn}
+            </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-lg bg-[var(--imd-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--imd-accent-text)] hover:bg-[var(--imd-accent-hover)]"
+            >
+              {t.doneBtn}
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="flex flex-col gap-4">
         {/* 1-Click Copy Image Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] px-3 py-2.5">
@@ -295,6 +369,23 @@ export function ExportModal() {
           </p>
         ) : null}
 
+        {/* Subtle Support Developer Strip on Download Screen */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/25 bg-amber-500/8 px-3 py-2 text-[11px]">
+          <span className="inline-flex items-center gap-1.5 text-[var(--imd-text-secondary)]">
+            <Coffee className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <span>{t.supportPreTitle}</span>
+          </span>
+          <a
+            href={TRAKTEER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-500/40 bg-[var(--imd-bg-elevated)] px-2.5 py-1 font-semibold text-amber-700 transition-colors hover:bg-amber-500/15 dark:text-amber-300"
+          >
+            <span>{t.supportPreCta}</span>
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          </a>
+        </div>
+
         <div className="flex items-center justify-end gap-2 pt-1">
           <button
             type="button"
@@ -322,6 +413,7 @@ export function ExportModal() {
           </button>
         </div>
       </div>
+      )}
     </ModalDialog>
   );
 }

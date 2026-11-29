@@ -100,5 +100,23 @@ describe('Milestone 4 — Export Pipeline & Axis Collision UI', () => {
     expect(
       await screen.findByText(/Ekspor Grafik \(100% Client-Side\)/i, {}, { timeout: 5000 }),
     ).toBeTruthy();
+
+    // Subtle Trakteer support link is visible on the download screen
+    const preSupportLink = screen.getByRole('link', {
+      name: /Dukung di Trakteer/i,
+    }) as HTMLAnchorElement;
+    expect(preSupportLink.href).toBe('https://trakteer.id/nafisalfa');
+
+    // Download Vector PDF and verify celebratory post-download Trakteer card appears
+    fireEvent.click(screen.getByRole('button', { name: /Vector PDF/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Unduh PDF/i }));
+    expect(
+      await screen.findByText(/Grafik siap dipakai! Mau traktir developer\?/i, {}, { timeout: 5000 }),
+    ).toBeTruthy();
+    const postSupportLink = screen.getByRole('link', {
+      name: /Traktir Kopi di Trakteer/i,
+    }) as HTMLAnchorElement;
+    expect(postSupportLink.href).toBe('https://trakteer.id/nafisalfa');
+    expect(document.getElementById('imd-export-root')?.contains(postSupportLink)).toBe(false);
   });
 });
