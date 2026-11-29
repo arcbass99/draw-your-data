@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Check, Copy, Download, Link2 } from 'lucide-react';
+import { AlertTriangle, Check, Coffee, Copy, Download, ExternalLink, Link2 } from 'lucide-react';
 import { ModalDialog } from '@/components/ui/ModalDialog';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
 import { encodeProjectToShareUrl } from '@/store/urlShare';
 import { exportProjectFile } from '@/store/projectFiles';
 import { useT } from '@/i18n/translations';
+
+const TRAKTEER_URL = 'https://trakteer.id/nafisalfa';
 
 export function ShareModal() {
   const { t, locale } = useT();
@@ -119,6 +121,23 @@ export function ShareModal() {
             </div>
           </div>
         ) : null}
+
+        {/* Subtle Support Developer Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/25 bg-amber-500/8 px-3 py-2 text-[11px]">
+          <span className="inline-flex items-center gap-1.5 text-[var(--imd-text-secondary)]">
+            <Coffee className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <span>{t.supportPreTitle}</span>
+          </span>
+          <a
+            href={TRAKTEER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-500/40 bg-[var(--imd-bg-elevated)] px-2.5 py-1 font-semibold text-amber-700 transition-colors hover:bg-amber-500/15 dark:text-amber-300"
+          >
+            <span>{t.supportPreCta}</span>
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </ModalDialog>
   );

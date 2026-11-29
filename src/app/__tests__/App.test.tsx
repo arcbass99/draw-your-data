@@ -194,6 +194,20 @@ describe('Draw Your Data - Shell, Branding, Ergonomics & Empty State', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tutup notifikasi' }));
     expect(document.querySelector('[data-toast-notification="true"]')).toBeNull();
 
+    // 1b. Post-copy Trakteer support popup opens cleanly and links to trakteer.id/nafisalfa
+    act(() => {
+      useUiStore.getState().openSupportPrompt('Gambar grafik disalin ke clipboard');
+    });
+    const supportPopup = document.querySelector('[data-support-popup="true"]');
+    expect(supportPopup).not.toBeNull();
+    expect(supportPopup?.textContent).toContain('Gambar grafik disalin ke clipboard');
+    const trakteerLink = screen.getByRole('link', {
+      name: /Traktir Kopi di Trakteer/i,
+    }) as HTMLAnchorElement;
+    expect(trakteerLink.href).toBe('https://trakteer.id/nafisalfa');
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup notifikasi' }));
+    expect(document.querySelector('[data-support-popup="true"]')).toBeNull();
+
     // 2. Inline project rename in FloatingBar
     fireEvent.click(screen.getByRole('button', { name: /Nama proyek: Proyek Tanpa Judul/i }));
     const nameInput = screen.getByLabelText('Edit nama proyek') as HTMLInputElement;

@@ -45,6 +45,7 @@ export function ExportModal() {
   const open = useUiStore((s) => s.isExportModalOpen);
   const setExportModalOpen = useUiStore((s) => s.setExportModalOpen);
   const announceStatus = useUiStore((s) => s.announceStatus);
+  const openSupportPrompt = useUiStore((s) => s.openSupportPrompt);
 
   const projectName = useProjectStore((s) => s.project.meta.name);
   const canvasWidth = useProjectStore((s) => s.project.canvas.width);
@@ -82,7 +83,8 @@ export function ExportModal() {
     try {
       await copyChartImageToClipboard(svgEl, backgroundMode);
       setCopiedOk(true);
-      announceStatus('Gambar grafik 2x PNG berhasil disalin ke clipboard');
+      announceStatus(t.copySuccessHeadline);
+      openSupportPrompt(t.copySuccessHeadline);
       window.setTimeout(() => setCopiedOk(false), 2200);
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Gagal menyalin gambar ke clipboard.';

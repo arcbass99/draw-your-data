@@ -136,6 +136,8 @@ export interface UiStoreState {
   selectedAnnotationId: string | null;
   statusMessage: string;
   statusSeq: number;
+  supportPromptHeadline: string | null;
+  supportPromptSeq: number;
   stageHeightPercent: number;
   locale: AppLocale;
 
@@ -158,6 +160,8 @@ export interface UiStoreState {
   setSelectedAnnotationId: (id: string | null) => void;
   announceStatus: (message: string) => void;
   clearStatusMessage: () => void;
+  openSupportPrompt: (headline: string) => void;
+  closeSupportPrompt: () => void;
   setStageHeightPercent: (pct: number) => void;
   resetStageHeight: () => void;
   resetUiState: () => void;
@@ -189,6 +193,8 @@ export const useUiStore = create<UiStoreState>((set, get) => ({
   selectedAnnotationId: null,
   statusMessage: '',
   statusSeq: 0,
+  supportPromptHeadline: null,
+  supportPromptSeq: 0,
   stageHeightPercent: readStoredStageHeight(),
   locale: readStoredLocale(),
 
@@ -259,6 +265,12 @@ export const useUiStore = create<UiStoreState>((set, get) => ({
       statusSeq: state.statusSeq + 1,
     })),
   clearStatusMessage: () => set({ statusMessage: '' }),
+  openSupportPrompt: (headline) =>
+    set((state) => ({
+      supportPromptHeadline: headline,
+      supportPromptSeq: state.supportPromptSeq + 1,
+    })),
+  closeSupportPrompt: () => set({ supportPromptHeadline: null }),
   setStageHeightPercent: (pct) => {
     const clamped = clampStageHeight(pct);
     persistStageHeight(clamped);
@@ -285,6 +297,8 @@ export const useUiStore = create<UiStoreState>((set, get) => ({
       selectedAnnotationId: null,
       statusMessage: '',
       statusSeq: 0,
+      supportPromptHeadline: null,
+      supportPromptSeq: 0,
       stageHeightPercent: DEFAULT_STAGE_HEIGHT_PERCENT,
       locale: 'id',
     });

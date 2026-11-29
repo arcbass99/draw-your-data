@@ -185,6 +185,8 @@ export interface Translations {
   postDownloadSupportCta: string;
   exportAnotherBtn: string;
   doneBtn: string;
+  copySuccessHeadline: string;
+  copySupportPopupBody: string;
 
   projectsModalTitle: string;
   projectsModalDesc: string;
@@ -409,6 +411,9 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     postDownloadSupportCta: 'Traktir Kopi di Trakteer',
     exportAnotherBtn: 'Ekspor Format Lain',
     doneBtn: 'Selesai',
+    copySuccessHeadline: 'Gambar grafik disalin ke clipboard',
+    copySupportPopupBody:
+      'Jangan lupa dukung developer biar makin semangat mengembangkan fitur baru berikutnya!',
 
     projectsModalTitle: 'Manajer Proyek Lokal & Template Tema',
     projectsModalDesc:
@@ -635,6 +640,9 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     postDownloadSupportCta: 'Buy a Coffee on Trakteer',
     exportAnotherBtn: 'Export Another Format',
     doneBtn: 'Done',
+    copySuccessHeadline: 'Chart image copied to clipboard',
+    copySupportPopupBody:
+      "Don't forget to support the developer to keep new features coming!",
 
     projectsModalTitle: 'Local Project Manager & Theme Templates',
     projectsModalDesc:

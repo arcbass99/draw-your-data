@@ -69,6 +69,7 @@ export function FloatingBar() {
   const setProjectsModalOpen = useUiStore((s) => s.setProjectsModalOpen);
   const setShareModalOpen = useUiStore((s) => s.setShareModalOpen);
   const announceStatus = useUiStore((s) => s.announceStatus);
+  const openSupportPrompt = useUiStore((s) => s.openSupportPrompt);
 
   useEffect(() => {
     if (!isBrandMenuOpen && !isSizeMenuOpen) return;
@@ -221,7 +222,8 @@ export function FloatingBar() {
     try {
       await copyChartImageToClipboard(svgEl, 'match-canvas');
       setCopyState('copied');
-      announceStatus('Gambar grafik disalin ke clipboard');
+      announceStatus(t.copySuccessHeadline);
+      openSupportPrompt(t.copySuccessHeadline);
       window.setTimeout(() => setCopyState('idle'), 2000);
     } catch (error) {
       setCopyState('idle');

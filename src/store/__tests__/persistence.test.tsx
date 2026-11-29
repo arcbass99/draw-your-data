@@ -150,5 +150,9 @@ describe('Milestone 6 — Persistence, Theme Templates, URL Hash Sharing & Annot
       { timeout: 5000 },
     )) as HTMLInputElement;
     expect(shareInput.value).toContain('#data=');
+    const shareSupportLink = screen.getByRole('link', {
+      name: /Dukung di Trakteer/i,
+    }) as HTMLAnchorElement;
+    expect(shareSupportLink.href).toBe('https://trakteer.id/nafisalfa');
   }, 15000);
 });
