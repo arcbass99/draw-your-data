@@ -71,7 +71,7 @@ export function ProjectsModal() {
     setActiveChartId('chart_1');
     setFeedback(null);
     setProjectsModalOpen(false);
-    announceStatus('Proyek baru dibuat — proyek sebelumnya tetap tersimpan aman');
+    announceStatus('Proyek baru dibuat. Proyek sebelumnya tetap tersimpan di browser.');
   };
 
   const handleImportProjectFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -213,7 +213,7 @@ export function ProjectsModal() {
               Template Tema Kustom (.json)
             </h2>
             <p className="text-[11px] text-[var(--imd-text-muted)]">
-              Hanya memindahkan palet, tipografi, latar kanvas, dan gaya — data tidak tertimpa.
+              Hanya memindahkan palet, tipografi, latar kanvas, dan gaya tanpa menimpa data.
             </p>
             <div className="flex flex-wrap gap-1.5">
               <button

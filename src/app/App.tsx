@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { MonitorSmartphone } from 'lucide-react';
 import { registerGlobalShortcuts } from '@/app/shortcuts';
+import { useAppRoute } from '@/app/router';
 import { COLOR_SCHEME_STORAGE_KEY, useUiStore } from '@/store/useUiStore';
 import { useProjectStore } from '@/store/useProjectStore';
 import { decodeProjectFromHash } from '@/store/urlShare';
@@ -20,8 +21,15 @@ const ProjectsModal = lazy(() =>
 const ShareModal = lazy(() =>
   import('@/components/stage/ShareModal').then((m) => ({ default: m.ShareModal })),
 );
+const AboutAppPage = lazy(() =>
+  import('@/components/pages/AboutPages').then((m) => ({ default: m.AboutAppPage })),
+);
+const AboutDeveloperPage = lazy(() =>
+  import('@/components/pages/AboutPages').then((m) => ({ default: m.AboutDeveloperPage })),
+);
 
 export function App() {
+  const route = useAppRoute();
   const isFullscreenPreview = useUiStore((s) => s.isFullscreenPreview);
   const isPasteModalOpen = useUiStore((s) => s.isPasteModalOpen);
   const isExportModalOpen = useUiStore((s) => s.isExportModalOpen);
@@ -87,12 +95,28 @@ export function App() {
     };
   }, [syncThemeFromEnvironment]);
 
+  if (route === '/about-the-app') {
+    return (
+      <Suspense fallback={null}>
+        <AboutAppPage />
+      </Suspense>
+    );
+  }
+
+  if (route === '/about-the-developer') {
+    return (
+      <Suspense fallback={null}>
+        <AboutDeveloperPage />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="flex h-dvh w-screen flex-col overflow-hidden bg-[var(--imd-bg-stage)] text-[var(--imd-text-primary)]">
       {/* Subtle mobile quick-preview banner (desktop-first workspace per spec) */}
       <div className="flex shrink-0 items-center justify-center gap-1.5 border-b border-[var(--imd-border-subtle)] bg-[var(--imd-bg-elevated)] px-3 py-1 text-[11px] text-[var(--imd-text-secondary)] sm:hidden">
         <MonitorSmartphone className="h-3.5 w-3.5 shrink-0 text-[var(--imd-accent)]" aria-hidden="true" />
-        <span>Mode pratinjau cepat — buka di layar desktop untuk penyuntingan optimal.</span>
+        <span>Mode pratinjau cepat. Buka di layar desktop untuk penyuntingan yang lebih optimal.</span>
       </div>
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">

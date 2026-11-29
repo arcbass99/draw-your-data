@@ -42,7 +42,7 @@ export function AnnotationToolbar() {
       color: '#DC2626',
     });
     setSelectedAnnotationId(id);
-    announceStatus('Panah callout ditambahkan — seret langsung di kanvas untuk memindahkan');
+    announceStatus('Panah callout ditambahkan. Seret langsung di kanvas untuk memindahkan.');
   };
 
   const handleAddHighlight = () => {
@@ -58,7 +58,7 @@ export function AnnotationToolbar() {
       color: '#2563EB',
     });
     setSelectedAnnotationId(id);
-    announceStatus('Kotak sorotan ditambahkan — seret sudut kanan bawah untuk mengubah ukuran');
+    announceStatus('Kotak sorotan ditambahkan. Seret sudut kanan bawah untuk mengubah ukuran.');
   };
 
   const handleAddText = () => {

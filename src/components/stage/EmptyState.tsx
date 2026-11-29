@@ -52,7 +52,7 @@ export function EmptyState({
           Mulai Visualisasi Data Anda
         </h2>
         <p className={`mt-0.5 text-[11px] sm:text-xs ${subColor}`}>
-          100% di browser — pilih salah satu jalur cepat di bawah ini.
+          Berjalan 100% di browser. Pilih salah satu cara cepat di bawah ini.
         </p>
 
         <div className="mt-3 grid w-full grid-cols-3 gap-2 sm:mt-4 sm:gap-3">

@@ -120,7 +120,7 @@ export function StageCanvas() {
 
   return (
     <section
-      aria-label="The Stage — Kanvas Pratinjau Grafik"
+      aria-label="The Stage: Kanvas Pratinjau Grafik"
       className="imd-stage-grid relative flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <FloatingBar />

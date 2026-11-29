@@ -7,6 +7,7 @@ import { COLOR_SCHEME_STORAGE_KEY, useUiStore } from '@/store/useUiStore';
 describe('Draw Your Data — Shell, Branding, Ergonomics & Empty State', () => {
   beforeEach(() => {
     cleanup();
+    window.history.replaceState(null, '', '/');
     window.localStorage.removeItem(COLOR_SCHEME_STORAGE_KEY);
     useProjectStore.getState().resetProject();
     useProjectStore.temporal.getState().clear();
@@ -133,5 +134,49 @@ describe('Draw Your Data — Shell, Branding, Ergonomics & Empty State', () => {
     fireEvent.click(dualYToggle);
 
     expect(svg.querySelectorAll('[data-y2-tick]').length).toBeGreaterThan(0);
+  });
+
+  it('shows 2 compact dropdown pill-cards on clicking Draw Your Data and navigates cleanly to /about-the-app and /about-the-developer', async () => {
+    render(<App />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Draw Your Data, buka menu informasi aplikasi/i }),
+    );
+
+    // 2 compact equal pill-cards appear directly below Draw Your Data (no modal overlay)
+    const appMenuItem = screen.getByRole('menuitem', { name: /About the App/i });
+    const devMenuItem = screen.getByRole('menuitem', { name: /About the Developer/i });
+    expect(appMenuItem.getAttribute('href')).toBe('/about-the-app');
+    expect(devMenuItem.getAttribute('href')).toBe('/about-the-developer');
+
+    // Navigate to /about-the-app
+    fireEvent.click(appMenuItem);
+    expect(window.location.pathname).toBe('/about-the-app');
+    expect(
+      await screen.findByRole('heading', { name: /Tentang Draw Your Data/i }, { timeout: 5000 }),
+    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Rilis Perdana' })).toBeTruthy();
+    expect(screen.getByText(/Apakah data saya diunggah ke server\?/i)).toBeTruthy();
+
+    // Switch to /about-the-developer
+    fireEvent.click(screen.getByRole('link', { name: 'About the Developer' }));
+    expect(window.location.pathname).toBe('/about-the-developer');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: /Muhammad Nafis Alfa Rizky/i },
+        { timeout: 5000 },
+      ),
+    ).toBeTruthy();
+    expect(screen.getAllByText(/Universitas Negeri Surabaya/i).length).toBeGreaterThan(0);
+    const personalSiteBtn = screen.getByRole('link', {
+      name: 'Kunjungi Web Pribadi',
+    }) as HTMLAnchorElement;
+    expect(personalSiteBtn.href).toBe('https://im-nafis.vercel.app/');
+
+    // Navigate back to Studio (/)
+    fireEvent.click(screen.getByRole('link', { name: /Kembali ke Studio/i }));
+    expect(window.location.pathname).toBe('/');
+    expect(document.getElementById('imd-stage-canvas-frame')).not.toBeNull();
   });
 });

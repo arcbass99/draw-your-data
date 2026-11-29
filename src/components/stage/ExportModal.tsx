@@ -133,7 +133,7 @@ export function ExportModal() {
       ? `${canvasWidth * pngScale} × ${canvasHeight * pngScale} px (PNG ${pngScale}x)`
       : format === 'svg'
         ? `${canvasWidth} × ${canvasHeight} viewBox (Vektor SVG + Font Inter tertanam)`
-        : `${canvasWidth} × ${canvasHeight} pt (Vektor PDF — lazy-loaded)`;
+        : `${canvasWidth} × ${canvasHeight} pt (Vektor PDF)`;
 
   return (
     <ModalDialog

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   Check,
   Copy,
   Download,
   FolderOpen,
   Highlighter,
+  Info,
   Loader2,
   Maximize2,
   Minimize2,
@@ -13,8 +14,10 @@ import {
   Share2,
   Sun,
   Undo2,
+  User,
 } from 'lucide-react';
 import type { AspectRatio } from '@/types/project';
+import { navigateTo, type AppRoute } from '@/app/router';
 import { useProjectStore, useTemporalProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
 import { copyChartImageToClipboard } from '@/export/exportPng';
@@ -23,7 +26,9 @@ const ASPECT_RATIOS: AspectRatio[] = ['16:9', '4:3', '1:1'];
 
 export function FloatingBar() {
   const toolbarRef = useRef<HTMLDivElement | null>(null);
+  const brandMenuRef = useRef<HTMLDivElement | null>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copying' | 'copied'>('idle');
+  const [isBrandMenuOpen, setBrandMenuOpen] = useState(false);
 
   const projectName = useProjectStore((s) => s.project.meta.name);
   const aspectRatio = useProjectStore((s) => s.project.canvas.aspectRatio);
@@ -49,6 +54,39 @@ export function FloatingBar() {
   const setProjectsModalOpen = useUiStore((s) => s.setProjectsModalOpen);
   const setShareModalOpen = useUiStore((s) => s.setShareModalOpen);
   const announceStatus = useUiStore((s) => s.announceStatus);
+
+  useEffect(() => {
+    if (!isBrandMenuOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        brandMenuRef.current &&
+        event.target instanceof Node &&
+        !brandMenuRef.current.contains(event.target)
+      ) {
+        setBrandMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setBrandMenuOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isBrandMenuOpen]);
+
+  const handleNavigateAbout = (event: MouseEvent<HTMLAnchorElement>, route: AppRoute) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    setBrandMenuOpen(false);
+    navigateTo(route);
+  };
 
   const canUndo = pastCount > 0;
   const canRedo = futureCount > 0;
@@ -164,30 +202,69 @@ export function FloatingBar() {
 
   return (
     <div className="pointer-events-none flex w-full shrink-0 flex-wrap items-center justify-between gap-2 px-3 pt-2 sm:px-4">
-      {/* Compact Brand + Developer Credit ("by Nafis") + Project Identifier */}
-      <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)]/95 px-2.5 py-1 shadow-xs backdrop-blur-xs">
-        <span
-          className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--imd-accent)]"
-          aria-hidden="true"
-        />
-        <span className="text-xs font-bold tracking-tight text-[var(--imd-text-primary)]">
-          Draw Your Data
-        </span>
-        <span className="text-[11px] text-[var(--imd-text-muted)]">
-          by{' '}
-          <a
-            href="https://im-nafis.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-[var(--imd-accent)] underline-offset-2 hover:underline"
+      {/* Compact Brand (toggles 2 small equal pill-cards underneath) + Developer Credit ("by Nafis") */}
+      <div ref={brandMenuRef} className="pointer-events-auto relative shrink-0">
+        <div className="flex items-center gap-1.5 rounded-lg border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)]/95 px-2 py-1 shadow-xs backdrop-blur-xs">
+          <button
+            type="button"
+            onClick={() => setBrandMenuOpen((prev) => !prev)}
+            aria-expanded={isBrandMenuOpen}
+            aria-haspopup="menu"
+            title="Tentang Draw Your Data dan Pengembang"
+            aria-label="Draw Your Data, buka menu informasi aplikasi dan pengembang"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-0.5 text-xs font-bold tracking-tight text-[var(--imd-text-primary)] transition-colors hover:bg-[var(--imd-bg-hover)] hover:text-[var(--imd-accent)]"
           >
-            Nafis
-          </a>
-        </span>
-        <span className="hidden text-xs text-[var(--imd-text-muted)] 2xl:inline">/</span>
-        <span className="hidden max-w-[140px] truncate text-xs font-medium text-[var(--imd-text-secondary)] 2xl:inline">
-          {projectName}
-        </span>
+            <span
+              className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--imd-accent)]"
+              aria-hidden="true"
+            />
+            <span>Draw Your Data</span>
+          </button>
+          <span className="text-[11px] text-[var(--imd-text-muted)]">
+            by{' '}
+            <a
+              href="https://im-nafis.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[var(--imd-accent)] underline-offset-2 hover:underline"
+            >
+              Nafis
+            </a>
+          </span>
+          <span className="hidden text-xs text-[var(--imd-text-muted)] 2xl:inline">/</span>
+          <span className="hidden max-w-[140px] truncate text-xs font-medium text-[var(--imd-text-secondary)] 2xl:inline">
+            {projectName}
+          </span>
+        </div>
+
+        {/* 2 compact equal-sized pill-cards matching the Draw Your Data brand pill */}
+        {isBrandMenuOpen ? (
+          <div
+            role="menu"
+            aria-label="Menu informasi Draw Your Data"
+            className="absolute top-full left-0 z-40 mt-1.5 flex w-44 flex-col gap-1"
+          >
+            <a
+              role="menuitem"
+              href="/about-the-app"
+              onClick={(e) => handleNavigateAbout(e, '/about-the-app')}
+              className="flex items-center gap-2 rounded-lg border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)]/95 px-2.5 py-1.5 text-xs font-semibold text-[var(--imd-text-primary)] shadow-md backdrop-blur-xs transition-colors hover:border-[var(--imd-accent)] hover:bg-[var(--imd-bg-active)] hover:text-[var(--imd-accent)]"
+            >
+              <Info className="h-3.5 w-3.5 shrink-0 text-[var(--imd-accent)]" aria-hidden="true" />
+              <span>About the App</span>
+            </a>
+
+            <a
+              role="menuitem"
+              href="/about-the-developer"
+              onClick={(e) => handleNavigateAbout(e, '/about-the-developer')}
+              className="flex items-center gap-2 rounded-lg border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)]/95 px-2.5 py-1.5 text-xs font-semibold text-[var(--imd-text-primary)] shadow-md backdrop-blur-xs transition-colors hover:border-[var(--imd-accent)] hover:bg-[var(--imd-bg-active)] hover:text-[var(--imd-accent)]"
+            >
+              <User className="h-3.5 w-3.5 shrink-0 text-[var(--imd-accent)]" aria-hidden="true" />
+              <span>About the Developer</span>
+            </a>
+          </div>
+        ) : null}
       </div>
 
       {/* Main Floating Action Bar — 100% live, functional controls */}

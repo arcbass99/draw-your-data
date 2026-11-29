@@ -707,7 +707,7 @@ export function DataTab({ expanded = false }: DataTabProps) {
                         value={displayVal}
                         title={
                           hasDirtyUnit
-                            ? 'Mengandung satuan/mata uang — klik "Bersihkan Satuan" untuk konversi otomatis'
+                            ? 'Mengandung satuan atau mata uang. Klik "Bersihkan Satuan" untuk konversi otomatis.'
                             : undefined
                         }
                         onFocus={() => setEditingCell({ key, draft: committedVal })}

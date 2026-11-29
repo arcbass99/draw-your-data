@@ -109,7 +109,7 @@ export function ControlDeck() {
 
   return (
     <section
-      aria-label="The Control Deck — Panel Kontrol Data dan Grafik"
+      aria-label="The Control Deck: Panel Kontrol Data dan Grafik"
       className="flex h-full min-h-0 flex-col border-t border-[var(--imd-border)] bg-[var(--imd-bg-deck)]"
     >
       {/* Top Tab Strip — single row, never wraps */}
