@@ -1,6 +1,13 @@
 export type SchemaVersion = '1.0.0';
 
-export type AspectRatio = '16:9' | '4:3' | '1:1';
+export type AspectRatio =
+  | '16:9'
+  | '4:3'
+  | '1:1'
+  | '4:5'
+  | '9:16'
+  | 'journal-1col'
+  | 'journal-2col';
 export type CanvasLayoutMode = 'single' | '1x2' | '2x2';
 export type CanvasBackgroundType = 'solid' | 'transparent';
 
@@ -265,7 +272,29 @@ export const ASPECT_RATIO_DIMENSIONS: Record<
   '16:9': { width: 1600, height: 900 },
   '4:3': { width: 1200, height: 900 },
   '1:1': { width: 1080, height: 1080 },
+  '4:5': { width: 1080, height: 1350 },
+  '9:16': { width: 1080, height: 1920 },
+  'journal-1col': { width: 1050, height: 780 },
+  'journal-2col': { width: 2100, height: 1050 },
 };
+
+export interface CanvasPresetMeta {
+  id: AspectRatio;
+  shortLabel: string;
+  labelId: string;
+  labelEn: string;
+  group: 'standard' | 'social' | 'journal';
+}
+
+export const CANVAS_SIZE_PRESETS: CanvasPresetMeta[] = [
+  { id: '16:9', shortLabel: '16:9', labelId: '16:9 Slide Lebar', labelEn: '16:9 Widescreen', group: 'standard' },
+  { id: '4:3', shortLabel: '4:3', labelId: '4:3 Slide Klasik', labelEn: '4:3 Classic Slide', group: 'standard' },
+  { id: '1:1', shortLabel: '1:1', labelId: '1:1 Persegi', labelEn: '1:1 Square', group: 'standard' },
+  { id: '4:5', shortLabel: '4:5', labelId: '4:5 Instagram Portrait', labelEn: '4:5 Instagram Portrait', group: 'social' },
+  { id: '9:16', shortLabel: '9:16', labelId: '9:16 Story / Reels', labelEn: '9:16 Story / Reels', group: 'social' },
+  { id: 'journal-1col', shortLabel: '1-Col', labelId: 'Jurnal 1-Kolom (~89mm)', labelEn: 'Journal 1-Column (~89mm)', group: 'journal' },
+  { id: 'journal-2col', shortLabel: '2-Col', labelId: 'Jurnal 2-Kolom (~178mm)', labelEn: 'Journal 2-Column (~178mm)', group: 'journal' },
+];
 
 export const LAYOUT_SLOT_COUNT: Record<CanvasLayoutMode, number> = {
   single: 1,

@@ -3,9 +3,36 @@ import { create } from 'zustand';
 export type AppColorSchemePreference = 'system' | 'light' | 'dark';
 export type ResolvedAppTheme = 'light' | 'dark';
 export type ControlDeckTab = 'data' | 'chart-type' | 'style' | 'analysis';
+export type AppLocale = 'id' | 'en';
 
 export const COLOR_SCHEME_STORAGE_KEY = 'imd-color-scheme';
+export const LOCALE_STORAGE_KEY = 'dyd-locale';
 export const STAGE_HEIGHT_STORAGE_KEY = 'dyd-stage-height';
+
+function readStoredLocale(): AppLocale {
+  if (typeof window === 'undefined') return 'id';
+  try {
+    const raw = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (raw === 'id' || raw === 'en') return raw;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'id';
+}
+
+function applyLocaleToDocument(locale: AppLocale): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = locale;
+}
+
+function persistLocale(locale: AppLocale): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+  } catch {
+    // Ignore storage access errors
+  }
+}
 export const DEFAULT_STAGE_HEIGHT_PERCENT = 58;
 export const MIN_STAGE_HEIGHT_PERCENT = 35;
 export const MAX_STAGE_HEIGHT_PERCENT = 75;
@@ -110,10 +137,13 @@ export interface UiStoreState {
   statusMessage: string;
   statusSeq: number;
   stageHeightPercent: number;
+  locale: AppLocale;
 
   setAppThemePreference: (pref: AppColorSchemePreference) => void;
   toggleAppTheme: () => void;
   syncThemeFromEnvironment: () => void;
+  setLocale: (locale: AppLocale) => void;
+  toggleLocale: () => void;
   setActiveTab: (tab: ControlDeckTab) => void;
   setActiveChartId: (chartId: string | null) => void;
   setTableExpanded: (expanded: boolean) => void;
@@ -160,6 +190,7 @@ export const useUiStore = create<UiStoreState>((set, get) => ({
   statusMessage: '',
   statusSeq: 0,
   stageHeightPercent: readStoredStageHeight(),
+  locale: readStoredLocale(),
 
   setAppThemePreference: (pref) => {
     persistSchemePreference(pref);
@@ -186,7 +217,19 @@ export const useUiStore = create<UiStoreState>((set, get) => ({
     const pref = readStoredScheme();
     const resolved: ResolvedAppTheme = pref === 'system' ? getSystemTheme() : pref;
     applyColorSchemeToDocument(pref);
+    applyLocaleToDocument(get().locale);
     set({ appThemePreference: pref, resolvedAppTheme: resolved });
+  },
+
+  setLocale: (locale) => {
+    persistLocale(locale);
+    applyLocaleToDocument(locale);
+    set({ locale });
+  },
+
+  toggleLocale: () => {
+    const next: AppLocale = get().locale === 'id' ? 'en' : 'id';
+    get().setLocale(next);
   },
 
   setActiveTab: (tab) => set({ activeTab: tab }),
@@ -243,6 +286,8 @@ export const useUiStore = create<UiStoreState>((set, get) => ({
       statusMessage: '',
       statusSeq: 0,
       stageHeightPercent: DEFAULT_STAGE_HEIGHT_PERCENT,
+      locale: 'id',
     });
+    applyLocaleToDocument('id');
   },
 }));

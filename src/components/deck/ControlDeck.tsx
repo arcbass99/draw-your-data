@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore, type ControlDeckTab } from '@/store/useUiStore';
+import { useT } from '@/i18n/translations';
 import { ModalDialog } from '@/components/ui/ModalDialog';
 import { DataTab } from '@/components/deck/DataTab';
 import { ChartTypeTab } from '@/components/deck/ChartTypeTab';
@@ -29,6 +30,7 @@ const TABS: TabItem[] = [
 ];
 
 export function ControlDeck() {
+  const { t } = useT();
   const activeTab = useUiStore((s) => s.activeTab);
   const isTableExpanded = useUiStore((s) => s.isTableExpanded);
   const setActiveTab = useUiStore((s) => s.setActiveTab);
@@ -121,7 +123,15 @@ export function ControlDeck() {
           onKeyDown={handleTabKeyDown}
           className="flex flex-nowrap items-center gap-1 overflow-x-auto"
         >
-          {TABS.map(({ id, label, icon: Icon }) => {
+          {TABS.map(({ id, icon: Icon }) => {
+            const label =
+              id === 'data'
+                ? t.tabData
+                : id === 'chart-type'
+                  ? t.tabChartType
+                  : id === 'style'
+                    ? t.tabStyle
+                    : t.tabAnalysis;
             const selected = activeTab === id;
             const supportsFocusGroup =
               typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype;
@@ -161,7 +171,7 @@ export function ControlDeck() {
               className="inline-flex items-center gap-1.5 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
             >
               <Expand className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Perluas Tabel</span>
+              <span className="hidden sm:inline">{t.expandTable}</span>
             </button>
           </div>
         ) : null}
@@ -234,8 +244,8 @@ export function ControlDeck() {
       <ModalDialog
         open={isTableExpanded}
         onClose={() => setTableExpanded(false)}
-        title="Editor Tabel Data Diperluas"
-        description="Sunting dataset berukuran besar dengan ruang pandang lebih lega. Perubahan langsung tersinkronisasi ke kanvas."
+        title={t.expandedTableTitle}
+        description={t.expandedTableDesc}
         size="lg"
       >
         {isTableExpanded ? <DataTab expanded /> : null}

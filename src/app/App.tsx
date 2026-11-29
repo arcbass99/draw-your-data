@@ -20,6 +20,7 @@ import { importDataFile } from '@/engine/stats/fileImport';
 import { StageCanvas } from '@/components/stage/StageCanvas';
 import { ControlDeck } from '@/components/deck/ControlDeck';
 import { ToastNotification } from '@/components/ui/ToastNotification';
+import { useT } from '@/i18n/translations';
 
 const PasteDataModal = lazy(() =>
   import('@/components/deck/PasteDataModal').then((m) => ({ default: m.PasteDataModal })),
@@ -43,6 +44,7 @@ const AboutDeveloperPage = lazy(() =>
 const SUPPORTED_DATA_EXTS = ['.csv', '.tsv', '.txt', '.xlsx', '.xls', '.ods'];
 
 export function App() {
+  const { t } = useT();
   const route = useAppRoute();
   const mainRef = useRef<HTMLElement | null>(null);
   const dragDepthRef = useRef(0);
@@ -157,7 +159,7 @@ export function App() {
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       resetStageHeight();
-      announceStatus('Tinggi panel dikembalikan ke posisi awal');
+      announceStatus(t.splitterResetStatus);
     }
   };
 
@@ -233,9 +235,7 @@ export function App() {
         return;
       }
 
-      announceStatus(
-        'Format berkas tidak didukung. Gunakan .csv, .xlsx, .ods, .imd, atau .json.',
-      );
+      announceStatus(t.unsupportedFileStatus);
     } catch (error) {
       announceStatus(
         error instanceof Error ? error.message : 'Gagal membaca berkas yang dijatuhkan.',
@@ -270,7 +270,7 @@ export function App() {
       {/* Subtle mobile quick-preview banner (desktop-first workspace per spec) */}
       <div className="flex shrink-0 items-center justify-center gap-1.5 border-b border-[var(--imd-border-subtle)] bg-[var(--imd-bg-elevated)] px-3 py-1 text-[11px] text-[var(--imd-text-secondary)] sm:hidden">
         <MonitorSmartphone className="h-3.5 w-3.5 shrink-0 text-[var(--imd-accent)]" aria-hidden="true" />
-        <span>Mode pratinjau cepat. Buka di layar desktop untuk penyuntingan yang lebih optimal.</span>
+        <span>{t.mobileBanner}</span>
       </div>
 
       <main ref={mainRef} className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -290,15 +290,15 @@ export function App() {
             role="separator"
             tabIndex={0}
             aria-orientation="horizontal"
-            aria-label="Ubah tinggi area grafik dan panel kontrol"
+            aria-label={t.splitterAria}
             aria-valuemin={35}
             aria-valuemax={75}
             aria-valuenow={Math.round(stageHeightPercent)}
-            title="Seret untuk mengubah tinggi panel (klik ganda untuk reset)"
+            title={t.splitterTitle}
             onPointerDown={handleSplitterPointerDown}
             onDoubleClick={() => {
               resetStageHeight();
-              announceStatus('Tinggi panel dikembalikan ke posisi awal');
+              announceStatus(t.splitterResetStatus);
             }}
             onKeyDown={handleSplitterKeyDown}
             className="group flex h-2 shrink-0 cursor-row-resize items-center justify-center bg-[var(--imd-bg-deck)] transition-colors hover:bg-[var(--imd-bg-active)]"
@@ -326,12 +326,8 @@ export function App() {
         >
           <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[var(--imd-accent)] bg-[var(--imd-bg-elevated)] px-8 py-6 text-center shadow-xl">
             <Upload className="h-8 w-8 text-[var(--imd-accent)]" aria-hidden="true" />
-            <p className="text-sm font-bold text-[var(--imd-text-primary)]">
-              Lepaskan berkas di sini untuk memuat
-            </p>
-            <p className="text-xs text-[var(--imd-text-secondary)]">
-              Mendukung .csv, .tsv, .xlsx, .ods, proyek .imd, dan template tema .json
-            </p>
+            <p className="text-sm font-bold text-[var(--imd-text-primary)]">{t.dropzoneTitle}</p>
+            <p className="text-xs text-[var(--imd-text-secondary)]">{t.dropzoneSubtitle}</p>
           </div>
         </div>
       ) : null}

@@ -4,6 +4,7 @@ import { ModalDialog } from '@/components/ui/ModalDialog';
 import { parseTabularString } from '@/engine/stats/sanitizer';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
+import { useT } from '@/i18n/translations';
 
 const EXAMPLE_TSV = `Bulan\tPenjualan\tTarget
 Jan\t34.5\t30
@@ -24,6 +25,7 @@ const EXAMPLE_TIMESERIES = `Tanggal,Sensor A,Sensor B
 10/11/2026,24.2,25.5`;
 
 export function PasteDataModal() {
+  const { t, locale } = useT();
   const open = useUiStore((s) => s.isPasteModalOpen);
   const setPasteModalOpen = useUiStore((s) => s.setPasteModalOpen);
   const setActiveTab = useUiStore((s) => s.setActiveTab);
@@ -65,8 +67,8 @@ export function PasteDataModal() {
     <ModalDialog
       open={open}
       onClose={handleClose}
-      title="Smart Paste Data (Excel / Google Sheets / CSV)"
-      description="Mendukung TSV, CSV, titik koma, deteksi desimal koma/titik, penghapusan baris kosong otomatis, serta deteksi Time-Series."
+      title={t.pasteModalTitle}
+      description={t.pasteModalDesc}
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -74,7 +76,7 @@ export function PasteDataModal() {
             htmlFor="imd-paste-textarea"
             className="text-xs font-medium text-[var(--imd-text-secondary)]"
           >
-            Data Tabular
+            {t.tabularDataLabel}
           </label>
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -86,7 +88,7 @@ export function PasteDataModal() {
               className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
             >
               <Sparkles className="h-3 w-3" aria-hidden="true" />
-              Contoh TSV
+              {locale === 'en' ? 'TSV Sample' : 'Contoh TSV'}
             </button>
             <button
               type="button"
@@ -97,7 +99,7 @@ export function PasteDataModal() {
               className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
             >
               <Wand2 className="h-3 w-3" aria-hidden="true" />
-              Contoh Satuan
+              {locale === 'en' ? 'Units Sample' : 'Contoh Satuan'}
             </button>
             <button
               type="button"
@@ -108,7 +110,7 @@ export function PasteDataModal() {
               className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
             >
               <Calendar className="h-3 w-3" aria-hidden="true" />
-              Contoh Tanggal
+              {locale === 'en' ? 'Dates Sample' : 'Contoh Tanggal'}
             </button>
           </div>
         </div>
@@ -138,7 +140,7 @@ export function PasteDataModal() {
             onClick={handleClose}
             className="rounded-lg border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
           >
-            Batal
+            {t.cancelBtn}
           </button>
           <button
             type="button"
@@ -146,7 +148,7 @@ export function PasteDataModal() {
             className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--imd-accent)] px-4 py-1.5 text-xs font-semibold text-[var(--imd-accent-text)] hover:bg-[var(--imd-accent-hover)]"
           >
             <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-            Muat ke Kanvas
+            {t.loadToCanvasBtn}
           </button>
         </div>
       </div>

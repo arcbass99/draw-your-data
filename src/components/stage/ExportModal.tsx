@@ -19,27 +19,24 @@ import {
   type PngScaleFactor,
 } from '@/export/exportPng';
 import { exportPdfFile } from '@/export/exportPdf';
+import { useT } from '@/i18n/translations';
 
 type ExportFormat = 'png' | 'svg' | 'pdf';
 
 const FORMAT_OPTIONS: {
   id: ExportFormat;
   label: string;
-  tagline: string;
+  taglineId: string;
+  taglineEn: string;
   icon: typeof FileImage;
 }[] = [
-  { id: 'png', label: 'PNG HD', tagline: '2x / 3x (~300 DPI)', icon: FileImage },
-  { id: 'svg', label: 'Vector SVG', tagline: 'Editable tanpa pecah', icon: FileCode2 },
-  { id: 'pdf', label: 'Vector PDF', tagline: 'Siap cetak jurnal/skripsi', icon: FileText },
-];
-
-const BACKGROUND_OPTIONS: { id: ExportBackgroundMode; label: string }[] = [
-  { id: 'match-canvas', label: 'Sesuai Kanvas' },
-  { id: 'white', label: 'Putih Bersih' },
-  { id: 'transparent', label: 'Transparan' },
+  { id: 'png', label: 'PNG HD', taglineId: '2x / 3x (~300 DPI)', taglineEn: '2x / 3x (~300 DPI)', icon: FileImage },
+  { id: 'svg', label: 'Vector SVG', taglineId: 'Editable tanpa pecah', taglineEn: 'Lossless editable vector', icon: FileCode2 },
+  { id: 'pdf', label: 'Vector PDF', taglineId: 'Siap cetak jurnal/skripsi', taglineEn: 'Print-ready journal/thesis', icon: FileText },
 ];
 
 export function ExportModal() {
+  const { t, locale } = useT();
   const open = useUiStore((s) => s.isExportModalOpen);
   const setExportModalOpen = useUiStore((s) => s.setExportModalOpen);
   const announceStatus = useUiStore((s) => s.announceStatus);
@@ -128,30 +125,36 @@ export function ExportModal() {
     }
   };
 
+  const backgroundOptions: { id: ExportBackgroundMode; label: string }[] = [
+    { id: 'match-canvas', label: t.bgMatchCanvas },
+    { id: 'white', label: t.bgWhite },
+    { id: 'transparent', label: t.bgTransparent },
+  ];
+
   const outputSpecText =
     format === 'png'
       ? `${canvasWidth * pngScale} × ${canvasHeight * pngScale} px (PNG ${pngScale}x)`
       : format === 'svg'
-        ? `${canvasWidth} × ${canvasHeight} viewBox (Vektor SVG + Font Inter tertanam)`
-        : `${canvasWidth} × ${canvasHeight} pt (Vektor PDF)`;
+        ? locale === 'en'
+          ? `${canvasWidth} × ${canvasHeight} viewBox (Vector SVG + embedded Inter font)`
+          : `${canvasWidth} × ${canvasHeight} viewBox (Vektor SVG + Font Inter tertanam)`
+        : `${canvasWidth} × ${canvasHeight} pt (${locale === 'en' ? 'Vector PDF' : 'Vektor PDF'})`;
 
   return (
     <ModalDialog
       open={open}
       onClose={handleClose}
-      title="Ekspor Grafik (100% Client-Side)"
-      description="Unduh vektor SVG/PDF siap publikasi atau PNG resolusi tinggi tanpa unggah ke server."
+      title={t.exportModalTitle}
+      description={t.exportModalDesc}
     >
       <div className="flex flex-col gap-4">
         {/* 1-Click Copy Image Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] px-3 py-2.5">
           <div>
             <p className="text-xs font-semibold text-[var(--imd-text-primary)]">
-              Salin Cepat ke Slide / Dokumen
+              {t.quickCopyHeading}
             </p>
-            <p className="text-[11px] text-[var(--imd-text-muted)]">
-              Salin gambar PNG 2x langsung ke clipboard untuk ditempel ke PowerPoint / Docs.
-            </p>
+            <p className="text-[11px] text-[var(--imd-text-muted)]">{t.quickCopySub}</p>
           </div>
           <button
             type="button"
@@ -166,17 +169,17 @@ export function ExportModal() {
             ) : (
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>{copiedOk ? 'Tersalin!' : 'Salin Gambar (1-Klik)'}</span>
+            <span>{copiedOk ? t.copiedText : t.copyImg1Click}</span>
           </button>
         </div>
 
         {/* Format Picker */}
         <div>
           <p className="mb-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
-            Format Berkas
+            {t.fileFormatHeading}
           </p>
           <div className="grid grid-cols-3 gap-2">
-            {FORMAT_OPTIONS.map(({ id, label, tagline, icon: Icon }) => {
+            {FORMAT_OPTIONS.map(({ id, label, taglineId, taglineEn, icon: Icon }) => {
               const selected = format === id;
               return (
                 <button
@@ -198,7 +201,9 @@ export function ExportModal() {
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   <span className="text-xs font-semibold">{label}</span>
-                  <span className="text-[10px] text-[var(--imd-text-muted)]">{tagline}</span>
+                  <span className="text-[10px] text-[var(--imd-text-muted)]">
+                    {locale === 'en' ? taglineEn : taglineId}
+                  </span>
                 </button>
               );
             })}
@@ -209,7 +214,7 @@ export function ExportModal() {
         {format === 'png' ? (
           <div>
             <p className="mb-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
-              Resolusi Skala PNG
+              {t.pngScaleHeading}
             </p>
             <div className="grid grid-cols-2 gap-2">
               {([2, 3] as PngScaleFactor[]).map((scale) => {
@@ -226,7 +231,15 @@ export function ExportModal() {
                         : 'border-[var(--imd-border)] bg-[var(--imd-bg-surface)] text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]'
                     }`}
                   >
-                    <div>{scale === 2 ? '2x · Presentasi HD' : '3x · Cetak ~300 DPI'}</div>
+                    <div>
+                      {scale === 2
+                        ? locale === 'en'
+                          ? '2x · Presentation HD'
+                          : '2x · Presentasi HD'
+                        : locale === 'en'
+                          ? '3x · Print ~300 DPI'
+                          : '3x · Cetak ~300 DPI'}
+                    </div>
                     <div className="mt-0.5 text-[10px] text-[var(--imd-text-muted)]">
                       {canvasWidth * scale} × {canvasHeight * scale} px
                     </div>
@@ -240,10 +253,10 @@ export function ExportModal() {
         {/* Background Selection */}
         <div>
           <p className="mb-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
-            Latar Belakang Output
+            {t.outputBgHeading}
           </p>
           <div className="grid grid-cols-3 gap-2">
-            {BACKGROUND_OPTIONS.map(({ id, label }) => {
+            {backgroundOptions.map(({ id, label }) => {
               const selected = backgroundMode === id;
               const disabledForPdf = format === 'pdf' && id === 'transparent';
               return (
@@ -288,7 +301,7 @@ export function ExportModal() {
             onClick={handleClose}
             className="rounded-lg border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
           >
-            Tutup
+            {t.closeBtn}
           </button>
           <button
             type="button"
@@ -303,8 +316,8 @@ export function ExportModal() {
             )}
             <span>
               {busyAction === 'download'
-                ? 'Menyiapkan...'
-                : `Unduh ${format.toUpperCase()}`}
+                ? t.preparingText
+                : `${t.downloadPrefix} ${format.toUpperCase()}`}
             </span>
           </button>
         </div>

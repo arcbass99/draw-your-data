@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { ClipboardPaste, Database, History, PlusSquare } from 'lucide-react';
 import { isDarkHexColor, type CanvasBackground, type ProjectSchema } from '@/types/project';
 import { isIndexedDbAvailable, listSavedProjects } from '@/store/db';
+import { useT } from '@/i18n/translations';
 
 export interface EmptyStateProps {
   canvasBackground: CanvasBackground;
@@ -22,6 +23,7 @@ export function EmptyState({
   onStartFromScratch,
   onResumeProject,
 }: EmptyStateProps) {
+  const { t } = useT();
   const latestSaved = useLiveQuery(
     async () => {
       if (!isIndexedDbAvailable()) return null;
@@ -49,11 +51,9 @@ export function EmptyState({
     <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto px-4 py-3 text-center sm:px-6 sm:py-4">
       <div className="my-auto flex w-full max-w-xl flex-col items-center">
         <h2 className={`text-sm font-bold tracking-tight sm:text-base lg:text-lg ${headingColor}`}>
-          Mulai Visualisasi Data Anda
+          {t.emptyHeading}
         </h2>
-        <p className={`mt-0.5 text-[11px] sm:text-xs ${subColor}`}>
-          Berjalan 100% di browser. Pilih salah satu cara cepat di bawah ini.
-        </p>
+        <p className={`mt-0.5 text-[11px] sm:text-xs ${subColor}`}>{t.emptySubheading}</p>
 
         <div className="mt-3 grid w-full grid-cols-3 gap-2 sm:mt-4 sm:gap-3">
           <button
@@ -66,9 +66,9 @@ export function EmptyState({
             >
               <Database className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="text-xs font-semibold leading-tight">Data Contoh</span>
+            <span className="text-xs font-semibold leading-tight">{t.sampleCardTitle}</span>
             <span className={`mt-0.5 hidden text-[10px] leading-tight sm:block ${mutedColor}`}>
-              Dataset siap pakai
+              {t.sampleCardSub}
             </span>
           </button>
 
@@ -82,9 +82,9 @@ export function EmptyState({
             >
               <ClipboardPaste className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="text-xs font-semibold leading-tight">Paste Data</span>
+            <span className="text-xs font-semibold leading-tight">{t.pasteCardTitle}</span>
             <span className={`mt-0.5 hidden text-[10px] leading-tight sm:block ${mutedColor}`}>
-              Excel / Sheets / CSV
+              {t.pasteCardSub}
             </span>
           </button>
 
@@ -98,9 +98,9 @@ export function EmptyState({
             >
               <PlusSquare className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="text-xs font-semibold leading-tight">Mulai dari Nol</span>
+            <span className="text-xs font-semibold leading-tight">{t.scratchCardTitle}</span>
             <span className={`mt-0.5 hidden text-[10px] leading-tight sm:block ${mutedColor}`}>
-              Tabel kosong X &amp; Y
+              {t.scratchCardSub}
             </span>
           </button>
         </div>
@@ -117,7 +117,7 @@ export function EmptyState({
           >
             <History className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="truncate">
-              Lanjutkan terakhir: <strong>{latestSaved.name}</strong>
+              {t.resumeRecent} <strong>{latestSaved.name}</strong>
             </span>
           </button>
         ) : null}

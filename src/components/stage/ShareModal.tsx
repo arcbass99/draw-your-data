@@ -5,8 +5,10 @@ import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
 import { encodeProjectToShareUrl } from '@/store/urlShare';
 import { exportProjectFile } from '@/store/projectFiles';
+import { useT } from '@/i18n/translations';
 
 export function ShareModal() {
+  const { t, locale } = useT();
   const open = useUiStore((s) => s.isShareModalOpen);
   const setShareModalOpen = useUiStore((s) => s.setShareModalOpen);
   const announceStatus = useUiStore((s) => s.announceStatus);
@@ -43,8 +45,8 @@ export function ShareModal() {
     <ModalDialog
       open={open}
       onClose={handleClose}
-      title="Bagikan Proyek (Tautan URL Serverless)"
-      description="Seluruh state proyek dikompresi ke fragmen URL #data=... secara client-side tanpa pernah dikirim ke server."
+      title={t.shareModalTitle}
+      description={t.shareModalDesc}
     >
       <div className="flex flex-col gap-3.5">
         {encoded && encoded.ok ? (
@@ -52,10 +54,12 @@ export function ShareModal() {
             <div className="flex items-center justify-between text-xs text-[var(--imd-text-secondary)]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--imd-text-primary)]">
                 <Link2 className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
-                Tautan Siap Dibagikan
+                {t.shareLinkReady}
               </span>
               <span className="font-mono text-[11px] text-[var(--imd-text-muted)]">
-                {encoded.hashLength.toLocaleString('id-ID')} / {encoded.limit.toLocaleString('id-ID')} karakter
+                {encoded.hashLength.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')} /{' '}
+                {encoded.limit.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID')}{' '}
+                {locale === 'en' ? 'chars' : 'karakter'}
               </span>
             </div>
 
@@ -78,7 +82,7 @@ export function ShareModal() {
                 ) : (
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                <span>{copied ? 'Tersalin!' : 'Salin Tautan'}</span>
+                <span>{copied ? t.copiedText : t.copyLinkBtn}</span>
               </button>
             </div>
 
@@ -88,10 +92,7 @@ export function ShareModal() {
               </p>
             ) : null}
 
-            <p className="text-[11px] text-[var(--imd-text-muted)]">
-              Penerima yang membuka tautan ini akan langsung memuat dataset, gaya, dan anotasi
-              yang sama persis di browser mereka.
-            </p>
+            <p className="text-[11px] text-[var(--imd-text-muted)]">{t.shareHint}</p>
           </>
         ) : encoded ? (
           <div className="flex flex-col gap-3 rounded-lg border border-amber-500/50 bg-amber-500/10 p-3.5">
@@ -104,12 +105,16 @@ export function ShareModal() {
                 type="button"
                 onClick={() => {
                   const filename = exportProjectFile(project);
-                  announceStatus(`Berkas ${filename} diunduh untuk dibagikan`);
+                  announceStatus(
+                    locale === 'en'
+                      ? `File ${filename} downloaded for sharing`
+                      : `Berkas ${filename} diunduh untuk dibagikan`,
+                  );
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--imd-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--imd-accent-text)] hover:bg-[var(--imd-accent-hover)]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Unduh File Proyek (.imd)
+                {t.downloadImdBtn}
               </button>
             </div>
           </div>

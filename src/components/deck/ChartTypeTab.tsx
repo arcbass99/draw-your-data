@@ -17,36 +17,39 @@ import {
 import type { CanvasLayoutMode, ChartType } from '@/types/project';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
+import { useT } from '@/i18n/translations';
 
 interface ChartTypeOption {
   type: ChartType;
-  label: string;
+  labelId: string;
+  labelEn: string;
   group: 'general' | 'research';
   icon: LucideIcon;
   comingSoon?: string;
 }
 
 const CHART_TYPE_OPTIONS: ChartTypeOption[] = [
-  { type: 'bar-vertical', label: 'Bar Vertikal', group: 'general', icon: BarChart3 },
-  { type: 'bar-horizontal', label: 'Bar Horizontal', group: 'general', icon: BarChartHorizontal },
-  { type: 'line', label: 'Line Chart', group: 'general', icon: LineChart },
-  { type: 'area', label: 'Area Chart', group: 'general', icon: AreaChart },
-  { type: 'pie', label: 'Pie Chart', group: 'general', icon: PieChart },
-  { type: 'donut', label: 'Donut Chart', group: 'general', icon: PieChart },
-  { type: 'scatter', label: 'Scatter / Dot', group: 'research', icon: ScatterChart },
-  { type: 'grouped-bar', label: 'Grouped Bar', group: 'research', icon: BarChart2 },
-  { type: 'stacked-bar', label: 'Stacked Bar', group: 'research', icon: Layers },
-  { type: 'box-plot', label: 'Box Plot', group: 'research', icon: BoxSelect },
-  { type: 'combo', label: 'Combo (Bar+Line)', group: 'research', icon: TrendingUp },
+  { type: 'bar-vertical', labelId: 'Bar Vertikal', labelEn: 'Vertical Bar', group: 'general', icon: BarChart3 },
+  { type: 'bar-horizontal', labelId: 'Bar Horizontal', labelEn: 'Horizontal Bar', group: 'general', icon: BarChartHorizontal },
+  { type: 'line', labelId: 'Line Chart', labelEn: 'Line Chart', group: 'general', icon: LineChart },
+  { type: 'area', labelId: 'Area Chart', labelEn: 'Area Chart', group: 'general', icon: AreaChart },
+  { type: 'pie', labelId: 'Pie Chart', labelEn: 'Pie Chart', group: 'general', icon: PieChart },
+  { type: 'donut', labelId: 'Donut Chart', labelEn: 'Donut Chart', group: 'general', icon: PieChart },
+  { type: 'scatter', labelId: 'Scatter / Dot', labelEn: 'Scatter / Dot', group: 'research', icon: ScatterChart },
+  { type: 'grouped-bar', labelId: 'Grouped Bar', labelEn: 'Grouped Bar', group: 'research', icon: BarChart2 },
+  { type: 'stacked-bar', labelId: 'Stacked Bar', labelEn: 'Stacked Bar', group: 'research', icon: Layers },
+  { type: 'box-plot', labelId: 'Box Plot', labelEn: 'Box Plot', group: 'research', icon: BoxSelect },
+  { type: 'combo', labelId: 'Combo (Bar+Line)', labelEn: 'Combo (Bar+Line)', group: 'research', icon: TrendingUp },
 ];
 
-const LAYOUT_OPTIONS: { mode: CanvasLayoutMode; label: string; icon: LucideIcon }[] = [
-  { mode: 'single', label: '1×1 Tunggal', icon: Square },
-  { mode: '1x2', label: '1×2 Berdampingan', icon: Columns2 },
-  { mode: '2x2', label: '2×2 Grid', icon: Grid2x2 },
+const LAYOUT_OPTIONS: { mode: CanvasLayoutMode; icon: LucideIcon }[] = [
+  { mode: 'single', icon: Square },
+  { mode: '1x2', icon: Columns2 },
+  { mode: '2x2', icon: Grid2x2 },
 ];
 
 export function ChartTypeTab() {
+  const { t, locale } = useT();
   const layoutMode = useProjectStore((s) => s.project.canvas.layoutMode);
   const charts = useProjectStore((s) => s.project.charts);
   const columns = useProjectStore((s) => s.project.dataset.columns);
@@ -63,16 +66,18 @@ export function ChartTypeTab() {
   const generalCharts = CHART_TYPE_OPTIONS.filter((o) => o.group === 'general');
   const researchCharts = CHART_TYPE_OPTIONS.filter((o) => o.group === 'research');
 
+  const getLayoutLabel = (mode: CanvasLayoutMode) =>
+    mode === 'single' ? t.layoutSingle : mode === '1x2' ? t.layout1x2 : t.layout2x2;
+
   return (
     <div className="flex flex-col gap-2.5 p-3 sm:px-4">
       {/* Multi-Chart Layout Selector */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] px-3 py-2">
-        <p className="text-xs font-semibold text-[var(--imd-text-primary)]">
-          Tata Letak Multi-Chart
-        </p>
+        <p className="text-xs font-semibold text-[var(--imd-text-primary)]">{t.layoutHeading}</p>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {LAYOUT_OPTIONS.map(({ mode, label, icon: Icon }) => {
+          {LAYOUT_OPTIONS.map(({ mode, icon: Icon }) => {
+            const label = getLayoutLabel(mode);
             const selected = layoutMode === mode;
             return (
               <button
@@ -84,7 +89,11 @@ export function ChartTypeTab() {
                   if (mode === 'single') {
                     setActiveChartId(charts[0]?.id ?? 'chart_1');
                   }
-                  announceStatus(`Tata letak kanvas diubah ke ${label}`);
+                  announceStatus(
+                    locale === 'en'
+                      ? `Canvas layout changed to ${label}`
+                      : `Tata letak kanvas diubah ke ${label}`,
+                  );
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${
                   selected
@@ -105,7 +114,9 @@ export function ChartTypeTab() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] px-3 py-1.5 text-xs">
           {charts.length > 1 ? (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-medium text-[var(--imd-text-secondary)]">Slot aktif:</span>
+              <span className="font-medium text-[var(--imd-text-secondary)]">
+                {t.activeSlotLabel}
+              </span>
               {charts.map((chart) => {
                 const isCurrent = chart.id === activeChart.id;
                 return (
@@ -130,7 +141,11 @@ export function ChartTypeTab() {
           {yColumns.length > 1 ? (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-medium text-[var(--imd-text-secondary)]">
-                {charts.length > 1 ? `Seri Slot ${activeChart.slotIndex + 1}:` : 'Seri Y Aktif:'}
+                {charts.length > 1
+                  ? locale === 'en'
+                    ? `Slot ${activeChart.slotIndex + 1} Series:`
+                    : `Seri Slot ${activeChart.slotIndex + 1}:`
+                  : t.activeSeriesLabel}
               </span>
               {yColumns.map((col) => {
                 const checked = activeChart.mapping.yColumnIds.includes(col.id);
@@ -138,7 +153,13 @@ export function ChartTypeTab() {
                 return (
                   <label
                     key={col.id}
-                    title={isLastChecked ? 'Minimal 1 seri Y harus tetap aktif' : undefined}
+                    title={
+                      isLastChecked
+                        ? locale === 'en'
+                          ? 'At least 1 Y series must stay active'
+                          : 'Minimal 1 seri Y harus tetap aktif'
+                        : undefined
+                    }
                     className={`inline-flex items-center gap-1 text-[11px] text-[var(--imd-text-primary)] ${
                       isLastChecked ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
                     }`}
@@ -170,10 +191,11 @@ export function ChartTypeTab() {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <div>
           <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--imd-text-muted)]">
-            Presentasi &amp; Umum
+            {t.groupGeneral}
           </h3>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {generalCharts.map(({ type, label, icon: Icon }) => {
+            {generalCharts.map(({ type, labelId, labelEn, icon: Icon }) => {
+              const label = locale === 'en' ? labelEn : labelId;
               const selected = activeChart?.type === type;
               return (
                 <button
@@ -183,7 +205,11 @@ export function ChartTypeTab() {
                   onClick={() => {
                     if (!activeChart) return;
                     setChartType(activeChart.id, type);
-                    announceStatus(`Tipe grafik diubah ke ${label}`);
+                    announceStatus(
+                      locale === 'en'
+                        ? `Chart type changed to ${label}`
+                        : `Tipe grafik diubah ke ${label}`,
+                    );
                   }}
                   className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-medium ${
                     selected
@@ -201,10 +227,11 @@ export function ChartTypeTab() {
 
         <div>
           <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--imd-text-muted)]">
-            Riset &amp; Lanjutan
+            {t.groupResearch}
           </h3>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {researchCharts.map(({ type, label, icon: Icon, comingSoon }) => {
+            {researchCharts.map(({ type, labelId, labelEn, icon: Icon, comingSoon }) => {
+              const label = locale === 'en' ? labelEn : labelId;
               const selected = activeChart?.type === type;
               const isDisabled = Boolean(comingSoon);
               return (
@@ -213,11 +240,15 @@ export function ChartTypeTab() {
                   type="button"
                   disabled={isDisabled}
                   aria-pressed={isDisabled ? undefined : selected}
-                  title={isDisabled ? `${label} akan hadir di Milestone 5` : label}
+                  title={label}
                   onClick={() => {
                     if (!activeChart || isDisabled) return;
                     setChartType(activeChart.id, type);
-                    announceStatus(`Tipe grafik diubah ke ${label}`);
+                    announceStatus(
+                      locale === 'en'
+                        ? `Chart type changed to ${label}`
+                        : `Tipe grafik diubah ke ${label}`,
+                    );
                   }}
                   className={`flex items-center justify-between gap-1.5 rounded-lg border px-2.5 py-2 text-left text-xs font-medium ${
                     isDisabled

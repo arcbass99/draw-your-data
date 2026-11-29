@@ -24,8 +24,10 @@ import {
   parseProjectFileText,
   parseThemeTemplateText,
 } from '@/store/projectFiles';
+import { useT } from '@/i18n/translations';
 
 export function ProjectsModal() {
+  const { t, locale } = useT();
   const open = useUiStore((s) => s.isProjectsModalOpen);
   const setProjectsModalOpen = useUiStore((s) => s.setProjectsModalOpen);
   const setActiveChartId = useUiStore((s) => s.setActiveChartId);
@@ -120,8 +122,8 @@ export function ProjectsModal() {
     <ModalDialog
       open={open}
       onClose={handleClose}
-      title="Manajer Proyek Lokal & Template Tema"
-      description="Auto-save 100% lokal di IndexedDB browser Anda, atau cadangkan ke file portabel .imd / template tema .json."
+      title={t.projectsModalTitle}
+      description={t.projectsModalDesc}
       size="lg"
     >
       <div className="flex flex-col gap-4">
@@ -145,7 +147,9 @@ export function ProjectsModal() {
         {/* Active Project Controls */}
         <div className="flex flex-wrap items-end justify-between gap-2.5 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] p-3">
           <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-xs text-[var(--imd-text-secondary)]">
-            <span className="font-semibold text-[var(--imd-text-primary)]">Nama Proyek Aktif</span>
+            <span className="font-semibold text-[var(--imd-text-primary)]">
+              {t.activeProjectName}
+            </span>
             <input
               type="text"
               value={project.meta.name}
@@ -161,7 +165,7 @@ export function ProjectsModal() {
               className="inline-flex items-center gap-1.5 rounded-md bg-[var(--imd-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--imd-accent-text)] hover:bg-[var(--imd-accent-hover)]"
             >
               <Save className="h-3.5 w-3.5" aria-hidden="true" />
-              Simpan
+              {t.saveBtn}
             </button>
 
             <button
@@ -170,7 +174,7 @@ export function ProjectsModal() {
               className="inline-flex items-center gap-1.5 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
             >
               <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Proyek Baru
+              {t.newProjectBtn}
             </button>
           </div>
         </div>
@@ -179,22 +183,26 @@ export function ProjectsModal() {
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="flex flex-col gap-2 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] p-3">
             <h2 className="text-xs font-semibold text-[var(--imd-text-primary)]">
-              Berkas Proyek Portabel (.imd)
+              {t.portableProjectTitle}
             </h2>
-            <p className="text-[11px] text-[var(--imd-text-muted)]">
-              Menyertakan seluruh dataset, grafik, skala, gaya, dan anotasi dalam 1 berkas.
-            </p>
+            <p className="text-[11px] text-[var(--imd-text-muted)]">{t.portableProjectDesc}</p>
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => {
                   const filename = exportProjectFile(project);
-                  setFeedback({ kind: 'ok', text: `Berkas ${filename} berhasil diunduh.` });
+                  setFeedback({
+                    kind: 'ok',
+                    text:
+                      locale === 'en'
+                        ? `File ${filename} downloaded.`
+                        : `Berkas ${filename} berhasil diunduh.`,
+                  });
                 }}
                 className="inline-flex items-center gap-1.5 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Ekspor .imd
+                {t.exportImdBtn}
               </button>
               <button
                 type="button"
@@ -202,7 +210,7 @@ export function ProjectsModal() {
                 className="inline-flex items-center gap-1.5 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                Impor .imd / .json
+                {t.importImdBtn}
               </button>
             </div>
           </div>
@@ -210,22 +218,26 @@ export function ProjectsModal() {
           <div className="flex flex-col gap-2 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] p-3">
             <h2 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
               <Palette className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
-              Template Tema Kustom (.json)
+              {t.themeTemplateTitle}
             </h2>
-            <p className="text-[11px] text-[var(--imd-text-muted)]">
-              Hanya memindahkan palet, tipografi, latar kanvas, dan gaya tanpa menimpa data.
-            </p>
+            <p className="text-[11px] text-[var(--imd-text-muted)]">{t.themeTemplateDesc}</p>
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => {
                   const filename = exportThemeTemplateFile(project);
-                  setFeedback({ kind: 'ok', text: `Template tema ${filename} berhasil diunduh.` });
+                  setFeedback({
+                    kind: 'ok',
+                    text:
+                      locale === 'en'
+                        ? `Theme template ${filename} downloaded.`
+                        : `Template tema ${filename} berhasil diunduh.`,
+                  });
                 }}
                 className="inline-flex items-center gap-1.5 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Ekspor Tema
+                {t.exportThemeBtn}
               </button>
               <button
                 type="button"
@@ -233,7 +245,7 @@ export function ProjectsModal() {
                 className="inline-flex items-center gap-1.5 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                Terapkan Tema
+                {t.applyThemeBtn}
               </button>
             </div>
           </div>
@@ -255,12 +267,12 @@ export function ProjectsModal() {
         {/* Saved IndexedDB Projects List */}
         <div>
           <h2 className="mb-2 text-xs font-semibold text-[var(--imd-text-primary)]">
-            Proyek Tersimpan di Browser ({savedProjects?.length ?? 0})
+            {t.savedProjectsHeading} ({savedProjects?.length ?? 0})
           </h2>
 
           {!savedProjects || savedProjects.length === 0 ? (
             <p className="rounded-lg border border-dashed border-[var(--imd-border)] p-4 text-center text-xs text-[var(--imd-text-muted)]">
-              Belum ada proyek tersimpan lokal. Mulai buat grafik atau klik Simpan di atas.
+              {t.noSavedProjects}
             </p>
           ) : (
             <ul className="flex max-h-52 flex-col gap-1.5 overflow-y-auto pr-1">
@@ -280,13 +292,18 @@ export function ProjectsModal() {
                         <span className="truncate">{record.name}</span>
                         {isCurrent ? (
                           <span className="rounded bg-[var(--imd-accent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--imd-accent-text)]">
-                            Aktif
+                            {t.activeBadge}
                           </span>
                         ) : null}
                       </div>
                       <div className="mt-0.5 text-[11px] text-[var(--imd-text-muted)]">
-                        {record.project.dataset.rows.length} baris · {record.project.charts.length} grafik · Diubah{' '}
-                        {new Date(record.updatedAt).toLocaleString('id-ID')}
+                        {record.project.dataset.rows.length}{' '}
+                        {locale === 'en' ? 'rows' : 'baris'} · {record.project.charts.length}{' '}
+                        {locale === 'en' ? 'charts' : 'grafik'} ·{' '}
+                        {locale === 'en' ? 'Updated ' : 'Diubah '}
+                        {new Date(record.updatedAt).toLocaleString(
+                          locale === 'en' ? 'en-US' : 'id-ID',
+                        )}
                       </div>
                     </div>
 
@@ -298,12 +315,16 @@ export function ProjectsModal() {
                             loadProject(record.project);
                             setActiveChartId(record.project.charts[0]?.id ?? 'chart_1');
                             setProjectsModalOpen(false);
-                            announceStatus(`Proyek "${record.name}" dibuka`);
+                            announceStatus(
+                              locale === 'en'
+                                ? `Project "${record.name}" opened`
+                                : `Proyek "${record.name}" dibuka`,
+                            );
                           }}
                           className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
                         >
                           <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                          Buka
+                          {t.openBtn}
                         </button>
                       ) : null}
 

@@ -1,6 +1,7 @@
 import { ArrowUpRight, SquareDashed, Trash2, Type, X } from 'lucide-react';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
+import { useT } from '@/i18n/translations';
 
 const ANNOTATION_COLORS = ['#DC2626', '#2563EB', '#059669', '#D97706', '#0F172A'];
 
@@ -12,6 +13,7 @@ function newAnnId(): string {
  * Contextual floating annotation bar shown inside The Stage when Annotation Mode is active.
  */
 export function AnnotationToolbar() {
+  const { t, locale } = useT();
   const isAnnotationMode = useUiStore((s) => s.isAnnotationMode);
   const selectedAnnotationId = useUiStore((s) => s.selectedAnnotationId);
   const setAnnotationMode = useUiStore((s) => s.setAnnotationMode);
@@ -87,7 +89,7 @@ export function AnnotationToolbar() {
         className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
       >
         <ArrowUpRight className="h-3.5 w-3.5 text-red-500" aria-hidden="true" />
-        <span>Panah</span>
+        <span>{t.annArrow}</span>
       </button>
 
       <button
@@ -96,7 +98,7 @@ export function AnnotationToolbar() {
         className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
       >
         <SquareDashed className="h-3.5 w-3.5 text-blue-500" aria-hidden="true" />
-        <span>Kotak</span>
+        <span>{t.annBox}</span>
       </button>
 
       <button
@@ -105,7 +107,7 @@ export function AnnotationToolbar() {
         className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
       >
         <Type className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
-        <span>Teks</span>
+        <span>{t.annText}</span>
       </button>
 
       {selected ? (
@@ -123,7 +125,7 @@ export function AnnotationToolbar() {
                 updateAnnotation(selected.id, { text: val });
               }
             }}
-            placeholder="Label anotasi"
+            placeholder={t.annPlaceholder}
             className="w-36 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs text-[var(--imd-text-primary)]"
           />
 
@@ -149,10 +151,10 @@ export function AnnotationToolbar() {
             onClick={() => {
               removeAnnotation(selected.id);
               setSelectedAnnotationId(null);
-              announceStatus('Anotasi dihapus');
+              announceStatus(locale === 'en' ? 'Annotation deleted' : 'Anotasi dihapus');
             }}
             aria-label="Hapus anotasi terpilih"
-            title="Hapus anotasi terpilih"
+            title={locale === 'en' ? 'Delete selected annotation' : 'Hapus anotasi terpilih'}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md text-red-500 hover:bg-red-500/15"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -164,7 +166,7 @@ export function AnnotationToolbar() {
         type="button"
         onClick={() => setAnnotationMode(false)}
         aria-label="Tutup bilah anotasi"
-        title="Selesai anotasi"
+        title={locale === 'en' ? 'Finish annotating' : 'Selesai anotasi'}
         className="ml-0.5 inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--imd-text-muted)] hover:bg-[var(--imd-bg-hover)] hover:text-[var(--imd-text-primary)]"
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />

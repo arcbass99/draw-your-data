@@ -5,12 +5,13 @@ import {
   CHART_FONT_OPTIONS,
   STYLE_PRESETS,
 } from '@/presets/styles';
-import type {
-  ChartFontScale,
-  ChartSortOrder,
-  LegendPosition,
-  StylePresetId,
-  TickRotation,
+import {
+  CANVAS_SIZE_PRESETS,
+  type ChartFontScale,
+  type ChartSortOrder,
+  type LegendPosition,
+  type StylePresetId,
+  type TickRotation,
 } from '@/types/project';
 import {
   pauseProjectHistory,
@@ -18,6 +19,7 @@ import {
   useProjectStore,
 } from '@/store/useProjectStore';
 import { useUiStore, type AppColorSchemePreference } from '@/store/useUiStore';
+import { useT } from '@/i18n/translations';
 
 const ROTATION_OPTIONS: TickRotation[] = [0, 45, 90];
 const FONT_SCALE_OPTIONS: { value: ChartFontScale; label: string }[] = [
@@ -32,9 +34,12 @@ const SORT_OPTIONS: { value: ChartSortOrder; label: string }[] = [
 ];
 
 export function StyleTab() {
+  const { t, locale } = useT();
   const canvasBg = useProjectStore((s) => s.project.canvas.background);
+  const aspectRatio = useProjectStore((s) => s.project.canvas.aspectRatio);
   const charts = useProjectStore((s) => s.project.charts);
   const dataset = useProjectStore((s) => s.project.dataset);
+  const setAspectRatio = useProjectStore((s) => s.setAspectRatio);
   const setCanvasBackground = useProjectStore((s) => s.setCanvasBackground);
   const applyStylePreset = useProjectStore((s) => s.applyStylePreset);
   const updateChartStyle = useProjectStore((s) => s.updateChartStyle);
@@ -114,20 +119,20 @@ export function StyleTab() {
   }[] = [
     {
       value: 'system',
-      label: `Sistem (${resolvedAppTheme === 'dark' ? 'Gelap' : 'Terang'})`,
+      label: `${t.themeSystem} (${resolvedAppTheme === 'dark' ? t.themeDark : t.themeLight})`,
       icon: Monitor,
     },
-    { value: 'light', label: 'Terang', icon: Sun },
-    { value: 'dark', label: 'Gelap', icon: Moon },
+    { value: 'light', label: t.themeLight, icon: Sun },
+    { value: 'dark', label: t.themeDark, icon: Moon },
   ];
 
   return (
     <div className="grid grid-cols-1 items-start gap-2.5 p-3 sm:px-4 lg:grid-cols-3">
-      {/* Column 1: Decoupled Canvas Background vs App UI Theme */}
+      {/* Column 1: Decoupled Canvas Background, Canvas Size Presets & App UI Theme */}
       <div className="flex flex-col gap-2.5 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] p-2.5">
         <div>
           <h3 className="text-xs font-semibold text-[var(--imd-text-primary)]">
-            Latar Kanvas Grafik (Ekspor)
+            {t.canvasBgHeading}
           </h3>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {CANVAS_BACKGROUND_PRESETS.map((preset) => {
@@ -188,7 +193,42 @@ export function StyleTab() {
 
         <div className="border-t border-[var(--imd-border-subtle)] pt-2">
           <h3 className="text-xs font-semibold text-[var(--imd-text-primary)]">
-            Tema Antarmuka Aplikasi (Layar)
+            {t.canvasSizeHeading}
+          </h3>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {CANVAS_SIZE_PRESETS.map((preset) => {
+              const selected = aspectRatio === preset.id;
+              const label = locale === 'en' ? preset.labelEn : preset.labelId;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={selected}
+                  title={label}
+                  onClick={() => {
+                    setAspectRatio(preset.id);
+                    announceStatus(
+                      locale === 'en'
+                        ? `Canvas size set to ${label}`
+                        : `Ukuran kanvas diatur ke ${label}`,
+                    );
+                  }}
+                  className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                    selected
+                      ? 'border-[var(--imd-accent)] bg-[var(--imd-bg-active)] text-[var(--imd-accent)]'
+                      : 'border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] text-[var(--imd-text-secondary)] hover:bg-[var(--imd-bg-hover)]'
+                  }`}
+                >
+                  {preset.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="border-t border-[var(--imd-border-subtle)] pt-2">
+          <h3 className="text-xs font-semibold text-[var(--imd-text-primary)]">
+            {t.appThemeHeading}
           </h3>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {appThemeChoices.map(({ value, label, icon: Icon }) => {
@@ -222,7 +262,7 @@ export function StyleTab() {
         <div>
           <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
             <Sparkles className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
-            Preset Gaya 1-Klik
+            {t.presetHeading}
           </h3>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             {(['presentation', 'academic'] as StylePresetId[]).map((presetId) => {
@@ -244,7 +284,7 @@ export function StyleTab() {
                       : 'border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]'
                   }`}
                 >
-                  {presetId === 'presentation' ? 'Presentasi' : 'Akademik'}
+                  {presetId === 'presentation' ? t.presetPresentation : t.presetAcademic}
                 </button>
               );
             })}
@@ -254,7 +294,7 @@ export function StyleTab() {
         <div>
           <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
             <Palette className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
-            Palet Warna Seri
+            {t.paletteHeading}
           </h3>
           <div className="mt-1.5 flex flex-col gap-1">
             {PALETTE_LIST.map((palette) => {
@@ -296,19 +336,23 @@ export function StyleTab() {
           <div className="border-t border-[var(--imd-border-subtle)] pt-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold text-[var(--imd-text-secondary)]">
-                Warna per {isCircular ? 'Irisan' : 'Seri'}
+                {isCircular ? t.customColorSlice : t.customColorSeries}
               </span>
               {hasCustomSeriesColors ? (
                 <button
                   type="button"
                   onClick={() => {
                     clearSeriesColors(activeChart.id);
-                    announceStatus('Warna kustom seri dikembalikan ke palet');
+                    announceStatus(
+                      locale === 'en'
+                        ? 'Custom series colors reset to palette'
+                        : 'Warna kustom seri dikembalikan ke palet',
+                    );
                   }}
                   className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-[var(--imd-accent)] hover:bg-[var(--imd-bg-hover)]"
                 >
                   <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
-                  Reset Warna
+                  {t.resetColorsBtn}
                 </button>
               ) : null}
             </div>
@@ -338,13 +382,13 @@ export function StyleTab() {
       {/* Column 3: Typography, Data Labels & Axis Collision Handling */}
       <div className="flex flex-col gap-2 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] p-2.5">
         <h3 className="text-xs font-semibold text-[var(--imd-text-primary)]">
-          Tipografi, Label &amp; Anti-Tumpuk
+          {t.typographyHeading}
         </h3>
         {activeChart ? (
           <>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               <label className="flex flex-col gap-0.5 text-[11px] text-[var(--imd-text-secondary)]">
-                <span>Judul (CO_{'{2}'}, m^{'{2}'})</span>
+                <span>{t.chartTitleLabel}</span>
                 <input
                   type="text"
                   value={activeChart.title}
@@ -356,7 +400,7 @@ export function StyleTab() {
               </label>
 
               <label className="flex flex-col gap-0.5 text-[11px] text-[var(--imd-text-secondary)]">
-                <span>Subjudul</span>
+                <span>{t.chartSubtitleLabel}</span>
                 <input
                   type="text"
                   value={activeChart.subtitle}
@@ -371,7 +415,7 @@ export function StyleTab() {
             {/* Publication Font Family & Text Scale */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <label className="inline-flex items-center gap-1 text-[var(--imd-text-secondary)]">
-                <span>Font</span>
+                <span>{t.fontLabel}</span>
                 <select
                   aria-label="Jenis font grafik"
                   value={
@@ -394,8 +438,10 @@ export function StyleTab() {
               </label>
 
               <div className="flex items-center gap-1">
-                <span className="text-[var(--imd-text-secondary)]">Teks:</span>
-                {FONT_SCALE_OPTIONS.map(({ value, label }) => {
+                <span className="text-[var(--imd-text-secondary)]">{t.textScaleLabel}</span>
+                {FONT_SCALE_OPTIONS.map(({ value }) => {
+                  const label =
+                    value === 'sm' ? t.scaleSmall : value === 'lg' ? t.scaleLarge : t.scaleNormal;
                   const active = (activeChart.style.fontScale ?? 'md') === value;
                   return (
                     <button
@@ -428,7 +474,7 @@ export function StyleTab() {
                     updateChartStyle(activeChart.id, { showGrid: event.target.checked })
                   }
                 />
-                <span>Gridlines</span>
+                <span>{t.gridlinesLabel}</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-1.5">
@@ -439,7 +485,7 @@ export function StyleTab() {
                     updateChartStyle(activeChart.id, { showTickMarks: event.target.checked })
                   }
                 />
-                <span>Tick Marks</span>
+                <span>{t.tickMarksLabel}</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-1.5">
@@ -455,7 +501,7 @@ export function StyleTab() {
                     })
                   }
                 />
-                <span>Label Data</span>
+                <span>{t.dataLabelsLabel}</span>
               </label>
 
               {activeChart.style.dataLabels.enabled && isCircular ? (
@@ -472,7 +518,7 @@ export function StyleTab() {
                       })
                     }
                   />
-                  <span>Persen (%)</span>
+                  <span>{t.percentLabel}</span>
                 </label>
               ) : null}
             </div>
@@ -481,7 +527,7 @@ export function StyleTab() {
             <div className="flex flex-wrap items-center gap-2 border-t border-[var(--imd-border-subtle)] pt-1.5 text-[11px]">
               {activeChart.style.dataLabels.enabled ? (
                 <label className="inline-flex items-center gap-1 text-[var(--imd-text-secondary)]">
-                  <span>Desimal</span>
+                  <span>{t.decimalsLabel}</span>
                   <select
                     aria-label="Presisi desimal label data"
                     value={activeChart.style.dataLabels.decimals}
@@ -504,7 +550,7 @@ export function StyleTab() {
               ) : null}
 
               <label className="inline-flex items-center gap-1 text-[var(--imd-text-secondary)]">
-                <span>Legenda</span>
+                <span>{t.legendLabel}</span>
                 <select
                   aria-label="Posisi legenda"
                   value={activeChart.style.legendPosition}
@@ -515,15 +561,17 @@ export function StyleTab() {
                   }
                   className="rounded border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-1.5 py-0.5 text-xs text-[var(--imd-text-primary)]"
                 >
-                  <option value="top-right">Kanan-Atas</option>
-                  <option value="top">Tengah-Atas</option>
-                  <option value="none">Sembunyikan</option>
+                  <option value="top-right">{t.legendTopRight}</option>
+                  <option value="top">{t.legendTop}</option>
+                  <option value="none">{t.legendNone}</option>
                 </select>
               </label>
 
               {isBarLike ? (
                 <label className="inline-flex items-center gap-1.5 text-[var(--imd-text-secondary)]">
-                  <span>Sudut ({activeChart.style.cornerRadius}px)</span>
+                  <span>
+                    {t.radiusLabel} ({activeChart.style.cornerRadius}px)
+                  </span>
                   <input
                     type="range"
                     min={0}
@@ -555,7 +603,9 @@ export function StyleTab() {
             {/* Visual Collision Handling: X-Axis Label Rotation & Auto-Wrap */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--imd-border-subtle)] pt-1.5">
               <div className="flex items-center gap-1">
-                <span className="text-[11px] text-[var(--imd-text-secondary)]">Rotasi X:</span>
+                <span className="text-[11px] text-[var(--imd-text-secondary)]">
+                  {t.rotationXLabel}
+                </span>
                 {ROTATION_OPTIONS.map((deg) => {
                   const active = activeChart.scales.x.tickRotation === deg;
                   return (
@@ -587,16 +637,18 @@ export function StyleTab() {
                     updateAxisScale(activeChart.id, 'x', { wrapLabels: event.target.checked })
                   }
                 />
-                <span>Auto-Wrap Label</span>
+                <span>{t.autoWrapLabel}</span>
               </label>
             </div>
 
             {/* Non-Destructive Chart Display Sort Order */}
             {activeChart.type !== 'box-plot' ? (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--imd-border-subtle)] pt-1.5 text-[11px]">
-                <span className="text-[var(--imd-text-secondary)]">Urutan Grafik:</span>
+                <span className="text-[var(--imd-text-secondary)]">{t.sortOrderLabel}</span>
                 <div className="flex items-center gap-1">
-                  {SORT_OPTIONS.map(({ value, label }) => {
+                  {SORT_OPTIONS.map(({ value }) => {
+                    const label =
+                      value === 'asc' ? t.sortAsc : value === 'desc' ? t.sortDesc : t.sortNone;
                     const active = (activeChart.sortOrder ?? 'none') === value;
                     return (
                       <button

@@ -43,6 +43,7 @@ import {
 import { validateChartDataset } from '@/engine/stats/validation';
 import { importDataFile } from '@/engine/stats/fileImport';
 import { exportDatasetToCsv } from '@/store/projectFiles';
+import { useT } from '@/i18n/translations';
 
 export interface DataTabProps {
   expanded?: boolean;
@@ -55,6 +56,7 @@ function cellKey(rowIdx: number, colIdx: number): string {
 }
 
 export function DataTab({ expanded = false }: DataTabProps) {
+  const { t, locale } = useT();
   const captionId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cellRefs = useRef<Map<string, HTMLInputElement>>(new Map());
@@ -296,10 +298,7 @@ export function DataTab({ expanded = false }: DataTabProps) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2.5 overflow-y-auto p-4 text-center">
         {renderUploadInput}
-        <p className="text-xs text-[var(--imd-text-secondary)]">
-          Pilih jalur cepat pada kanvas di atas, atau unggah langsung file spreadsheet dari
-          komputer Anda:
-        </p>
+        <p className="text-xs text-[var(--imd-text-secondary)]">{t.emptyDataHint}</p>
         {importError ? (
           <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
             {importError}
@@ -316,7 +315,7 @@ export function DataTab({ expanded = false }: DataTabProps) {
           ) : (
             <Upload className="h-4 w-4 text-[var(--imd-accent)]" aria-hidden="true" />
           )}
-          <span>Unggah File .CSV / .XLSX / .ODS</span>
+          <span>{t.uploadFileBtn}</span>
         </button>
       </div>
     );
@@ -333,24 +332,26 @@ export function DataTab({ expanded = false }: DataTabProps) {
             type="button"
             onClick={() => {
               addEmptyRow();
-              announceStatus('Baris data baru ditambahkan');
+              announceStatus(locale === 'en' ? 'New data row added' : 'Baris data baru ditambahkan');
             }}
             className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Baris
+            {t.addRowBtn}
           </button>
 
           <button
             type="button"
             onClick={() => {
               addColumn('y');
-              announceStatus('Kolom seri Y baru ditambahkan');
+              announceStatus(
+                locale === 'en' ? 'New Y series column added' : 'Kolom seri Y baru ditambahkan',
+              );
             }}
             className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
           >
             <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
-            Kolom
+            {t.addColBtn}
           </button>
 
           <button
@@ -359,14 +360,18 @@ export function DataTab({ expanded = false }: DataTabProps) {
             className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
           >
             <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-            Paste
+            {t.pasteBtn}
           </button>
 
           <button
             type="button"
             disabled={isImportingFile}
             onClick={() => fileInputRef.current?.click()}
-            title="Unggah file CSV, TSV, Excel (.xlsx/.xls), atau ODS (100% di browser)"
+            title={
+              locale === 'en'
+                ? 'Upload CSV, TSV, Excel (.xlsx/.xls), or ODS file (100% in browser)'
+                : 'Unggah file CSV, TSV, Excel (.xlsx/.xls), atau ODS (100% di browser)'
+            }
             className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)] disabled:opacity-50"
           >
             {isImportingFile ? (
@@ -374,48 +379,74 @@ export function DataTab({ expanded = false }: DataTabProps) {
             ) : (
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>{isImportingFile ? 'Memuat...' : 'CSV / XLSX'}</span>
+            <span>{isImportingFile ? (locale === 'en' ? 'Loading...' : 'Memuat...') : 'CSV / XLSX'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => {
               transposeCurrentDataset();
-              announceStatus('Tabel berhasil ditranspose (baris dan kolom ditukar)');
+              announceStatus(
+                locale === 'en'
+                  ? 'Table transposed (rows and columns swapped)'
+                  : 'Tabel berhasil ditranspose (baris dan kolom ditukar)',
+              );
             }}
-            title="Tukar baris menjadi kolom (1-Klik Transpose)"
+            title={
+              locale === 'en'
+                ? 'Swap rows and columns (1-Click Transpose)'
+                : 'Tukar baris menjadi kolom (1-Klik Transpose)'
+            }
             className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
           >
             <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-            Transpose
+            {t.transposeBtn}
           </button>
 
           <button
             type="button"
             onClick={() => {
               const filename = exportDatasetToCsv(dataset, projectName);
-              announceStatus(`Tabel diekspor ke ${filename}`);
+              announceStatus(
+                locale === 'en'
+                  ? `Table exported to ${filename}`
+                  : `Tabel diekspor ke ${filename}`,
+              );
             }}
-            title="Unduh tabel data bersih sebagai berkas .csv"
+            title={
+              locale === 'en'
+                ? 'Download cleaned data table as a .csv file'
+                : 'Unduh tabel data bersih sebagai berkas .csv'
+            }
             className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Ekspor CSV</span>
+            <span>{t.exportCsvBtn}</span>
           </button>
 
-          {/* 1-Click Smart Unit Stripper — appears automatically when dirty units are detected */}
+          {/* 1-Click Smart Unit Stripper - appears automatically when dirty units are detected */}
           {dirtyUnits.count > 0 ? (
             <button
               type="button"
               onClick={() => {
                 const cleaned = stripUnits();
-                announceStatus(`${cleaned} sel bersatuan berhasil dibersihkan menjadi angka`);
+                announceStatus(
+                  locale === 'en'
+                    ? `${cleaned} cells with units converted to numbers`
+                    : `${cleaned} sel bersatuan berhasil dibersihkan menjadi angka`,
+                );
               }}
-              title={`Bersihkan contoh: ${dirtyUnits.samples.join(', ')}`}
+              title={
+                locale === 'en'
+                  ? `Clean examples: ${dirtyUnits.samples.join(', ')}`
+                  : `Bersihkan contoh: ${dirtyUnits.samples.join(', ')}`
+              }
               className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/70 bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-500/25 dark:text-amber-300"
             >
               <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Bersihkan Satuan ({dirtyUnits.count})</span>
+              <span>
+                {t.stripUnitsPrefix} ({dirtyUnits.count})
+              </span>
             </button>
           ) : null}
 
@@ -424,12 +455,18 @@ export function DataTab({ expanded = false }: DataTabProps) {
               type="button"
               onClick={() => {
                 const removed = removeEmptyRows();
-                announceStatus(`${removed} baris kosong dihapus`);
+                announceStatus(
+                  locale === 'en'
+                    ? `${removed} empty rows removed`
+                    : `${removed} baris kosong dihapus`,
+                );
               }}
               className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs font-medium text-[var(--imd-text-secondary)] hover:bg-[var(--imd-bg-hover)]"
             >
               <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Hapus {emptyRowCount} Baris Kosong</span>
+              <span>
+                {t.removeEmptyRowsPrefix} {emptyRowCount} {t.removeEmptyRowsSuffix}
+              </span>
             </button>
           ) : null}
         </div>
@@ -437,38 +474,46 @@ export function DataTab({ expanded = false }: DataTabProps) {
         {/* Right side: Regional Decimal, Missing Value Policy, Sample Switcher & Reset */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <label className="inline-flex items-center gap-1 text-[11px] text-[var(--imd-text-secondary)]">
-            <span>Desimal</span>
+            <span>{t.decimalLabel}</span>
             <select
               aria-label="Pemisah desimal regional"
               value={dataset.options.decimalSeparator}
               onChange={(event) => {
                 const next = event.target.value as DecimalSeparatorOption;
                 setDecimalSeparator(next);
-                announceStatus(`Pemisah desimal diatur ke ${next}`);
+                announceStatus(
+                  locale === 'en'
+                    ? `Decimal separator set to ${next}`
+                    : `Pemisah desimal diatur ke ${next}`,
+                );
               }}
               className="rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-1.5 py-1 text-xs text-[var(--imd-text-primary)]"
             >
-              <option value="auto">Auto</option>
-              <option value="dot">Titik (12.5)</option>
-              <option value="comma">Koma (12,5)</option>
+              <option value="auto">{t.decimalAuto}</option>
+              <option value="dot">{t.decimalDot}</option>
+              <option value="comma">{t.decimalComma}</option>
             </select>
           </label>
 
           <label className="inline-flex items-center gap-1 text-[11px] text-[var(--imd-text-secondary)]">
-            <span>Kosong</span>
+            <span>{t.missingLabel}</span>
             <select
               aria-label="Kebijakan sel kosong untuk Line dan Area"
               value={dataset.options.missingValuePolicy}
               onChange={(event) => {
                 const next = event.target.value as MissingValuePolicy;
                 setMissingValuePolicy(next);
-                announceStatus(`Kebijakan sel kosong diatur ke ${next}`);
+                announceStatus(
+                  locale === 'en'
+                    ? `Missing value policy set to ${next}`
+                    : `Kebijakan sel kosong diatur ke ${next}`,
+                );
               }}
               className="rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-1.5 py-1 text-xs text-[var(--imd-text-primary)]"
             >
-              <option value="break">Putus (Gap)</option>
-              <option value="connect">Hubungkan</option>
-              <option value="zero">Anggap 0</option>
+              <option value="break">{t.missingBreak}</option>
+              <option value="connect">{t.missingConnect}</option>
+              <option value="zero">{t.missingZero}</option>
             </select>
           </label>
 
@@ -482,11 +527,11 @@ export function DataTab({ expanded = false }: DataTabProps) {
                 setEditingCell(null);
                 loadSampleData(nextId);
                 setActiveChartId('chart_1');
-                announceStatus('Dataset contoh dimuat');
+                announceStatus(locale === 'en' ? 'Sample dataset loaded' : 'Dataset contoh dimuat');
               }}
               className="h-7 max-w-[180px] truncate rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 text-xs text-[var(--imd-text-primary)]"
             >
-              <option value="">Contoh Dataset…</option>
+              <option value="">{t.samplePlaceholder}</option>
               {SAMPLE_DATASETS.map((sample) => (
                 <option key={sample.id} value={sample.id}>
                   {sample.label}
@@ -500,9 +545,13 @@ export function DataTab({ expanded = false }: DataTabProps) {
             onClick={() => {
               resetProject();
               setImportError(null);
-              announceStatus('Proyek dikembalikan ke keadaan awal');
+              announceStatus(
+                locale === 'en'
+                  ? 'Project reset to initial state'
+                  : 'Proyek dikembalikan ke keadaan awal',
+              );
             }}
-            title="Kosongkan dan kembali ke Empty State"
+            title={t.resetDatasetTitle}
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-[var(--imd-text-secondary)] hover:bg-[var(--imd-bg-hover)] hover:text-[var(--imd-text-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

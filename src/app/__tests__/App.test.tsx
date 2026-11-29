@@ -2,13 +2,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '@/app/App';
 import { useProjectStore } from '@/store/useProjectStore';
-import { COLOR_SCHEME_STORAGE_KEY, useUiStore } from '@/store/useUiStore';
+import { COLOR_SCHEME_STORAGE_KEY, LOCALE_STORAGE_KEY, useUiStore } from '@/store/useUiStore';
 
-describe('Draw Your Data — Shell, Branding, Ergonomics & Empty State', () => {
+describe('Draw Your Data - Shell, Branding, Ergonomics & Empty State', () => {
   beforeEach(() => {
     cleanup();
     window.history.replaceState(null, '', '/');
     window.localStorage.removeItem(COLOR_SCHEME_STORAGE_KEY);
+    window.localStorage.removeItem(LOCALE_STORAGE_KEY);
     useProjectStore.getState().resetProject();
     useProjectStore.temporal.getState().clear();
     useUiStore.getState().resetUiState();
@@ -220,5 +221,91 @@ describe('Draw Your Data — Shell, Branding, Ergonomics & Empty State', () => {
       });
     });
     expect(useUiStore.getState().statusMessage).toContain('Format berkas tidak didukung');
+  });
+
+  it('switches UI language cleanly between ID and EN without altering user data or Undo stack', async () => {
+    render(<App />);
+
+    // Default locale is Indonesian
+    expect(document.documentElement.lang).toBe('id');
+    expect(screen.getByText('Mulai Visualisasi Data Anda')).toBeTruthy();
+
+    // Load sample data and verify user title stays untouched across language switches
+    const canvasFrame = document.getElementById('imd-stage-canvas-frame')!;
+    fireEvent.click(within(canvasFrame).getByRole('button', { name: /Data Contoh/i }));
+    const initialTitle = useProjectStore.getState().project.charts[0].title;
+    const undoDepthBefore = useProjectStore.temporal.getState().pastStates.length;
+
+    // Toggle language ID -> EN via FloatingBar
+    fireEvent.click(screen.getByRole('button', { name: /Ganti bahasa aplikasi/i }));
+
+    expect(useUiStore.getState().locale).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('en');
+
+    // Control Deck tabs & Export button switch to English
+    expect(screen.getByRole('tab', { name: 'Chart Type' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Style' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Analysis' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Export chart/i }).textContent).toContain('Export');
+
+    // User dataset/chart title & Undo stack remain completely untouched
+    expect(useProjectStore.getState().project.charts[0].title).toBe(initialTitle);
+    expect(useProjectStore.temporal.getState().pastStates.length).toBe(undoDepthBefore);
+
+    // Navigate to /about-the-app in English and verify v0.3 + bilingual copy
+    fireEvent.click(screen.getByRole('button', { name: /Draw Your Data, open app and developer/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /About the App/i }));
+    expect(
+      await screen.findByRole('heading', { name: /About Draw Your Data/i }, { timeout: 5000 }),
+    ).toBeTruthy();
+    expect(screen.getByText('v0.3')).toBeTruthy();
+    expect(screen.getByText('v0.2')).toBeTruthy();
+    expect(screen.getByText('v0.1')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Version History/i })).toBeTruthy();
+
+    // Navigate to /about-the-developer in English
+    fireEvent.click(screen.getByRole('link', { name: 'About the Developer' }));
+    expect(
+      await screen.findByRole('link', { name: /Visit Personal Website/i }, { timeout: 5000 }),
+    ).toBeTruthy();
+    expect(screen.getByText(/Undergraduate Biology Student/i)).toBeTruthy();
+
+    // Toggle back to Indonesian on About page
+    fireEvent.click(screen.getByRole('button', { name: /Switch app language/i }));
+    expect(useUiStore.getState().locale).toBe('id');
+    expect(document.documentElement.lang).toBe('id');
+    expect(screen.getByRole('link', { name: /Kunjungi Web Pribadi/i })).toBeTruthy();
+  });
+
+  it('applies publication and social canvas size presets (4:5, 9:16, Journal 1-Col, Journal 2-Col) cleanly', () => {
+    render(<App />);
+
+    // Load sample data so #imd-export-root renders
+    act(() => {
+      useProjectStore.getState().loadSampleData('quarterly-revenue-presentation');
+    });
+
+    // Open Presets dropdown in FloatingBar and pick 4:5 (Instagram Portrait 1080x1350)
+    fireEvent.click(screen.getByRole('button', { name: /Ukuran publikasi jurnal/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /4:5 Instagram Portrait/i }));
+    expect(useProjectStore.getState().project.canvas.aspectRatio).toBe('4:5');
+    expect(useProjectStore.getState().project.canvas.width).toBe(1080);
+    expect(useProjectStore.getState().project.canvas.height).toBe(1350);
+    expect(document.getElementById('imd-export-root')?.getAttribute('viewBox')).toBe('0 0 1080 1350');
+
+    // Switch to Gaya tab and pick Jurnal 1-Kolom (1050x780) and Jurnal 2-Kolom (2100x1050)
+    fireEvent.click(screen.getByRole('tab', { name: 'Gaya' }));
+    fireEvent.click(screen.getByRole('button', { name: /1-Col/i }));
+    expect(useProjectStore.getState().project.canvas.aspectRatio).toBe('journal-1col');
+    expect(useProjectStore.getState().project.canvas.width).toBe(1050);
+    expect(useProjectStore.getState().project.canvas.height).toBe(780);
+    expect(document.getElementById('imd-export-root')?.getAttribute('viewBox')).toBe('0 0 1050 780');
+
+    fireEvent.click(screen.getByRole('button', { name: /2-Col/i }));
+    expect(useProjectStore.getState().project.canvas.aspectRatio).toBe('journal-2col');
+    expect(useProjectStore.getState().project.canvas.width).toBe(2100);
+    expect(useProjectStore.getState().project.canvas.height).toBe(1050);
+    expect(document.getElementById('imd-export-root')?.getAttribute('viewBox')).toBe('0 0 2100 1050');
   });
 });

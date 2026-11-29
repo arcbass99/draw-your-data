@@ -20,6 +20,7 @@ import {
 } from '@/engine/stats/calculations';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
+import { useT } from '@/i18n/translations';
 
 function parseOptionalNumber(raw: string): number | null {
   const trimmed = raw.trim().replace(',', '.');
@@ -28,13 +29,14 @@ function parseOptionalNumber(raw: string): number | null {
   return Number.isFinite(num) ? num : null;
 }
 
-const SCALE_MODES: { mode: AxisScaleMode; label: string; hint: string }[] = [
-  { mode: 'auto-fit', label: 'Auto-Fit', hint: 'Padding 5–10% + angka bulat rapi' },
-  { mode: 'baseline-0', label: 'Baseline 0', hint: 'Kunci titik awal pada 0' },
-  { mode: 'manual', label: 'Manual', hint: 'Atur Min / Max / Step sendiri' },
+const SCALE_MODES: { mode: AxisScaleMode; label: string; hintId: string; hintEn: string }[] = [
+  { mode: 'auto-fit', label: 'Auto-Fit', hintId: 'Padding 5-10% + angka bulat rapi', hintEn: '5-10% padding with clean rounded ticks' },
+  { mode: 'baseline-0', label: 'Baseline 0', hintId: 'Kunci titik awal pada 0', hintEn: 'Lock baseline at 0' },
+  { mode: 'manual', label: 'Manual', hintId: 'Atur Min / Max / Step sendiri', hintEn: 'Set Min / Max / Step manually' },
 ];
 
 export function AnalysisTab() {
+  const { t, locale } = useT();
   const dataset = useProjectStore((s) => s.project.dataset);
   const charts = useProjectStore((s) => s.project.charts);
   const updateAxisScale = useProjectStore((s) => s.updateAxisScale);
@@ -151,7 +153,7 @@ export function AnalysisTab() {
         <div className="flex items-center justify-between gap-2">
           <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
             <Ruler className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
-            Skala Sumbu &amp; Logaritmik
+            {t.axisScaleHeading}
           </h3>
           <button
             type="button"
@@ -160,24 +162,28 @@ export function AnalysisTab() {
               setMinDraft('');
               setMaxDraft('');
               setStepDraft('');
-              announceStatus('Skala sumbu dikembalikan ke mode otomatis');
+              announceStatus(
+                locale === 'en'
+                  ? 'Axis scale reset to automatic'
+                  : 'Skala sumbu dikembalikan ke mode otomatis',
+              );
             }}
             className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            Reset ke Auto
+            {t.resetAutoBtn}
           </button>
         </div>
 
         <div className="grid grid-cols-3 gap-1">
-          {SCALE_MODES.map(({ mode, label, hint }) => {
+          {SCALE_MODES.map(({ mode, label, hintId, hintEn }) => {
             const active = yScale.mode === mode;
             return (
               <button
                 key={mode}
                 type="button"
                 aria-pressed={active}
-                title={hint}
+                title={locale === 'en' ? hintEn : hintId}
                 onClick={() => {
                   updateAxisScale(activeChart.id, 'y', {
                     mode,
@@ -188,7 +194,11 @@ export function AnalysisTab() {
                     setMaxDraft('');
                     setStepDraft('');
                   }
-                  announceStatus(`Mode skala sumbu diubah ke ${label}`);
+                  announceStatus(
+                    locale === 'en'
+                      ? `Axis scale mode changed to ${label}`
+                      : `Mode skala sumbu diubah ke ${label}`,
+                  );
                 }}
                 className={`rounded-md border px-2 py-1 text-center text-[11px] font-semibold ${
                   active
@@ -302,17 +312,21 @@ export function AnalysisTab() {
               updateAxisScale(activeChart.id, 'y', { isLog: event.target.checked });
               announceStatus(
                 event.target.checked
-                  ? 'Skala logaritmik sumbu Y diaktifkan'
-                  : 'Skala logaritmik sumbu Y dinonaktifkan',
+                  ? locale === 'en'
+                    ? 'Y-axis logarithmic scale enabled'
+                    : 'Skala logaritmik sumbu Y diaktifkan'
+                  : locale === 'en'
+                    ? 'Y-axis logarithmic scale disabled'
+                    : 'Skala logaritmik sumbu Y dinonaktifkan',
               );
             }}
           />
-          <span>Skala Logaritmik Sumbu Y (Log10)</span>
+          <span>{t.logScaleLabel}</span>
         </label>
 
         <div className="grid grid-cols-2 gap-1.5 border-t border-[var(--imd-border-subtle)] pt-1.5">
           <label className="flex flex-col gap-0.5 text-[11px] text-[var(--imd-text-secondary)]">
-            <span>Label Sumbu X</span>
+            <span>{t.xAxisLabelField}</span>
             <input
               type="text"
               aria-label="Label Sumbu X"
@@ -325,7 +339,7 @@ export function AnalysisTab() {
           </label>
 
           <label className="flex flex-col gap-0.5 text-[11px] text-[var(--imd-text-secondary)]">
-            <span>Label Sumbu Y</span>
+            <span>{t.yAxisLabelField}</span>
             <input
               type="text"
               aria-label="Label Sumbu Y"
@@ -348,16 +362,20 @@ export function AnalysisTab() {
                   updateSecondaryYAxis(activeChart.id, { enabled: event.target.checked });
                   announceStatus(
                     event.target.checked
-                      ? 'Sumbu Y kanan (Dual Axis) diaktifkan'
-                      : 'Sumbu Y kanan (Dual Axis) dinonaktifkan',
+                      ? locale === 'en'
+                        ? 'Right Y-axis (Dual Axis) enabled'
+                        : 'Sumbu Y kanan (Dual Axis) diaktifkan'
+                      : locale === 'en'
+                        ? 'Right Y-axis (Dual Axis) disabled'
+                        : 'Sumbu Y kanan (Dual Axis) dinonaktifkan',
                   );
                 }}
               />
-              <span>Sumbu Y Kanan (Dual Axis)</span>
+              <span>{t.dualYLabel}</span>
             </label>
             {activeChart.scales.y2?.enabled ? (
               <label className="flex flex-col gap-0.5 text-[11px] text-[var(--imd-text-secondary)]">
-                <span>Label Sumbu Y Kanan</span>
+                <span>{t.y2AxisLabelField}</span>
                 <input
                   type="text"
                   aria-label="Label Sumbu Y Kanan"
@@ -378,7 +396,7 @@ export function AnalysisTab() {
         <div>
           <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
             <Activity className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
-            Error Bars, Replikasi &amp; Regresi Linear
+            {t.errorRegHeading}
           </h3>
 
           <div className="mt-1.5 flex flex-col gap-1.5 text-xs text-[var(--imd-text-primary)]">
@@ -392,11 +410,13 @@ export function AnalysisTab() {
                   })
                 }
               />
-              <span>Tampilkan Error Bars (SD / SEM)</span>
+              <span>{t.showErrorBarsLabel}</span>
             </label>
             {analysis.showErrorBars && !hasErrorColumn && !(dataset.options.replicateMode && hasDuplicateXRows) ? (
               <p className="pl-5 text-[10.5px] text-amber-700 dark:text-amber-300">
-                Belum ada kolom ERR atau baris replikasi X yang sama. Ubah peran kolom menjadi ERR di tab Data atau aktifkan Auto-Hitung Replikasi.
+                {locale === 'en'
+                  ? 'No ERR column or repeated X rows found. Change a column role to ERR in the Data tab or enable Auto-Calc Replicates.'
+                  : 'Belum ada kolom ERR atau baris replikasi X yang sama. Ubah peran kolom menjadi ERR di tab Data atau aktifkan Auto-Hitung Replikasi.'}
               </p>
             ) : null}
 
@@ -409,12 +429,16 @@ export function AnalysisTab() {
                     setReplicateOptions({ replicateMode: event.target.checked });
                     announceStatus(
                       event.target.checked
-                        ? 'Auto-kalkulasi replikasi aktif'
-                        : 'Auto-kalkulasi replikasi nonaktif',
+                        ? locale === 'en'
+                          ? 'Auto replicate calculation enabled'
+                          : 'Auto-kalkulasi replikasi aktif'
+                        : locale === 'en'
+                          ? 'Auto replicate calculation disabled'
+                          : 'Auto-kalkulasi replikasi nonaktif',
                     );
                   }}
                 />
-                <span>Auto-Hitung Replikasi (Mean ± Galat)</span>
+                <span>{t.replicateModeLabel}</span>
               </label>
 
               {dataset.options.replicateMode ? (
@@ -442,7 +466,9 @@ export function AnalysisTab() {
             </div>
             {dataset.options.replicateMode && !hasDuplicateXRows ? (
               <p className="pl-5 text-[10.5px] text-amber-700 dark:text-amber-300">
-                Dataset ini tidak memiliki baris X berulang. Gunakan dataset dengan label X sama berulang (mis. 3× &quot;Kontrol&quot;) untuk menghitung galat otomatis.
+                {locale === 'en'
+                  ? 'This dataset has no repeated X rows. Use repeated X labels (e.g. 3x "Control") to compute error bars automatically.'
+                  : 'Dataset ini tidak memiliki baris X berulang. Gunakan dataset dengan label X sama berulang (mis. 3× "Kontrol") untuk menghitung galat otomatis.'}
               </p>
             ) : null}
           </div>
@@ -462,12 +488,14 @@ export function AnalysisTab() {
                 })
               }
             />
-            <span>Garis Tren Regresi Linear</span>
+            <span>{t.linearRegLabel}</span>
           </label>
 
           {analysis.regression.enabled && !supportsRegression ? (
             <p className="mt-1 pl-5 text-[10.5px] text-amber-700 dark:text-amber-300">
-              Regresi linear tampil pada Bar Vertikal, Grouped Bar, Line, Area, Scatter, dan Combo.
+              {locale === 'en'
+                ? 'Linear regression is supported on Vertical Bar, Grouped Bar, Line, Area, Scatter, and Combo charts.'
+                : 'Regresi linear tampil pada Bar Vertikal, Grouped Bar, Line, Area, Scatter, dan Combo.'}
             </p>
           ) : null}
 
@@ -486,7 +514,7 @@ export function AnalysisTab() {
                     })
                   }
                 />
-                <span>Persamaan (y = mx + c)</span>
+                <span>{t.equationLabel}</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-1.5">
@@ -502,7 +530,7 @@ export function AnalysisTab() {
                     })
                   }
                 />
-                <span>Tampilkan R²</span>
+                <span>{t.rSquaredLabel}</span>
               </label>
             </div>
           ) : null}
@@ -524,7 +552,7 @@ export function AnalysisTab() {
                 }
               />
               <Sigma className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
-              <span>Sematkan Kotak Statistik</span>
+              <span>{t.summaryBoxLabel}</span>
             </label>
 
             {analysis.summaryBox.enabled ? (
@@ -541,10 +569,10 @@ export function AnalysisTab() {
                 }
                 className="rounded border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-1.5 py-0.5 text-[11px] text-[var(--imd-text-primary)]"
               >
-                <option value="bottom-right">Kanan-Bawah</option>
-                <option value="top-right">Kanan-Atas</option>
-                <option value="top-left">Kiri-Atas</option>
-                <option value="bottom-left">Kiri-Bawah</option>
+                <option value="bottom-right">{t.posBottomRight}</option>
+                <option value="top-right">{t.posTopRight}</option>
+                <option value="top-left">{t.posTopLeft}</option>
+                <option value="bottom-left">{t.posBottomLeft}</option>
               </select>
             ) : null}
           </div>
@@ -566,7 +594,7 @@ export function AnalysisTab() {
       <div className="flex flex-col gap-2 rounded-lg border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-surface)] p-2.5">
         <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
           <GitCommitHorizontal className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
-          Garis Referensi / Threshold
+          {t.refLinesHeading}
         </h3>
 
         <div className="grid grid-cols-12 gap-1.5">
@@ -584,7 +612,7 @@ export function AnalysisTab() {
             type="text"
             inputMode="decimal"
             aria-label="Nilai garis referensi"
-            placeholder="Nilai"
+            placeholder={t.refValuePlaceholder}
             value={refValue}
             onChange={(event) => setRefValue(event.target.value)}
             onKeyDown={(event) => {
@@ -596,7 +624,7 @@ export function AnalysisTab() {
           <input
             type="text"
             aria-label="Label garis referensi"
-            placeholder="Label"
+            placeholder={t.refLabelPlaceholder}
             value={refLabel}
             onChange={(event) => setRefLabel(event.target.value)}
             onKeyDown={(event) => {
@@ -613,7 +641,7 @@ export function AnalysisTab() {
               checked={refDashed}
               onChange={(event) => setRefDashed(event.target.checked)}
             />
-            <span>Garis Putus-putus</span>
+            <span>{t.refDashedLabel}</span>
           </label>
 
           <button
@@ -623,7 +651,7 @@ export function AnalysisTab() {
             className="inline-flex items-center gap-1 rounded-md bg-[var(--imd-accent)] px-2.5 py-1 text-xs font-semibold text-[var(--imd-accent-text)] hover:bg-[var(--imd-accent-hover)] disabled:opacity-45"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Tambah Garis
+            {t.addRefLineBtn}
           </button>
         </div>
 
@@ -642,7 +670,11 @@ export function AnalysisTab() {
                   type="button"
                   onClick={() => {
                     removeReferenceLine(activeChart.id, line.id);
-                    announceStatus(`Garis referensi ${line.label} dihapus`);
+                    announceStatus(
+                      locale === 'en'
+                        ? `Reference line ${line.label} removed`
+                        : `Garis referensi ${line.label} dihapus`,
+                    );
                   }}
                   aria-label={`Hapus garis referensi ${line.label}`}
                   className="inline-flex h-5 w-5 items-center justify-center rounded text-[var(--imd-text-muted)] hover:bg-red-500/15 hover:text-red-500"
@@ -653,9 +685,7 @@ export function AnalysisTab() {
             ))}
           </ul>
         ) : (
-          <p className="text-[11px] text-[var(--imd-text-muted)]">
-            Belum ada garis target. Masukkan angka nilai lalu klik Tambah Garis.
-          </p>
+          <p className="text-[11px] text-[var(--imd-text-muted)]">{t.noRefLinesHint}</p>
         )}
       </div>
     </div>
