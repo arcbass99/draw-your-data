@@ -1,4 +1,4 @@
-import type { ChartConfig, Dataset } from '@/types/project';
+import type { ChartConfig, ChartFontScale, Dataset } from '@/types/project';
 
 export interface SlotBounds {
   x: number;
@@ -30,11 +30,48 @@ export interface SeriesDescriptor {
   color: string;
 }
 
+export function getFontScaleMultiplier(scale?: ChartFontScale): number {
+  if (scale === 'sm') return 0.88;
+  if (scale === 'lg') return 1.15;
+  return 1;
+}
+
+/**
+ * Non-destructive chart-level row sort by primary Y series.
+ * Missing/non-numeric rows always stay at the end; `'none'` preserves exact original order.
+ */
+export function applyChartSort(dataset: Dataset, chart: ChartConfig): Dataset {
+  const order = chart.sortOrder ?? 'none';
+  const primaryY = chart.mapping.yColumnIds[0];
+  if (order === 'none' || !primaryY || dataset.rows.length <= 1) {
+    return dataset;
+  }
+
+  const indexed = dataset.rows.map((row, idx) => ({ row, idx }));
+  indexed.sort((a, b) => {
+    const va = a.row[primaryY];
+    const vb = b.row[primaryY];
+    const aNum = typeof va === 'number' && Number.isFinite(va) ? va : null;
+    const bNum = typeof vb === 'number' && Number.isFinite(vb) ? vb : null;
+    if (aNum === null && bNum === null) return a.idx - b.idx;
+    if (aNum === null) return 1;
+    if (bNum === null) return -1;
+    if (aNum === bNum) return a.idx - b.idx;
+    return order === 'asc' ? aNum - bNum : bNum - aNum;
+  });
+
+  return {
+    ...dataset,
+    rows: indexed.map((entry) => entry.row),
+  };
+}
+
 export function getMappedSeries(
   chart: ChartConfig,
   dataset: Dataset,
   palette: string[],
 ): SeriesDescriptor[] {
+  const overrides = chart.style.seriesColors;
   return chart.mapping.yColumnIds
     .map((id, idx) => {
       const col = dataset.columns.find((c) => c.id === id);
@@ -42,7 +79,7 @@ export function getMappedSeries(
       return {
         id: col.id,
         name: col.name,
-        color: palette[idx % palette.length],
+        color: overrides?.[col.id] ?? palette[idx % palette.length],
       };
     })
     .filter((s): s is SeriesDescriptor => s !== null);

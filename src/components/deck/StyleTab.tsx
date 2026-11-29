@@ -1,7 +1,17 @@
-import { Monitor, Moon, Palette, Sparkles, Sun } from 'lucide-react';
-import { PALETTE_LIST } from '@/presets/palettes';
-import { CANVAS_BACKGROUND_PRESETS, STYLE_PRESETS } from '@/presets/styles';
-import type { LegendPosition, StylePresetId, TickRotation } from '@/types/project';
+import { Monitor, Moon, Palette, RotateCcw, Sparkles, Sun } from 'lucide-react';
+import { COLOR_PALETTES, PALETTE_LIST } from '@/presets/palettes';
+import {
+  CANVAS_BACKGROUND_PRESETS,
+  CHART_FONT_OPTIONS,
+  STYLE_PRESETS,
+} from '@/presets/styles';
+import type {
+  ChartFontScale,
+  ChartSortOrder,
+  LegendPosition,
+  StylePresetId,
+  TickRotation,
+} from '@/types/project';
 import {
   pauseProjectHistory,
   resumeProjectHistory,
@@ -10,13 +20,27 @@ import {
 import { useUiStore, type AppColorSchemePreference } from '@/store/useUiStore';
 
 const ROTATION_OPTIONS: TickRotation[] = [0, 45, 90];
+const FONT_SCALE_OPTIONS: { value: ChartFontScale; label: string }[] = [
+  { value: 'sm', label: 'Kecil' },
+  { value: 'md', label: 'Normal' },
+  { value: 'lg', label: 'Besar' },
+];
+const SORT_OPTIONS: { value: ChartSortOrder; label: string }[] = [
+  { value: 'none', label: 'Asli' },
+  { value: 'asc', label: 'Naik' },
+  { value: 'desc', label: 'Turun' },
+];
 
 export function StyleTab() {
   const canvasBg = useProjectStore((s) => s.project.canvas.background);
   const charts = useProjectStore((s) => s.project.charts);
+  const dataset = useProjectStore((s) => s.project.dataset);
   const setCanvasBackground = useProjectStore((s) => s.setCanvasBackground);
   const applyStylePreset = useProjectStore((s) => s.applyStylePreset);
   const updateChartStyle = useProjectStore((s) => s.updateChartStyle);
+  const setSeriesColor = useProjectStore((s) => s.setSeriesColor);
+  const clearSeriesColors = useProjectStore((s) => s.clearSeriesColors);
+  const setChartSortOrder = useProjectStore((s) => s.setChartSortOrder);
   const updateChartMeta = useProjectStore((s) => s.updateChartMeta);
   const updateAxisScale = useProjectStore((s) => s.updateAxisScale);
 
@@ -36,6 +60,52 @@ export function StyleTab() {
       activeChart.type === 'combo');
   const isCircular =
     activeChart && (activeChart.type === 'pie' || activeChart.type === 'donut');
+
+  const activePaletteColors =
+    COLOR_PALETTES[activeChart?.style.palette ?? 'modern-vivid']?.colors ?? ['#2563EB'];
+  const customSeriesColors = activeChart?.style.seriesColors;
+  const hasCustomSeriesColors =
+    Boolean(customSeriesColors) && Object.keys(customSeriesColors ?? {}).length > 0;
+
+  // Color picker items: slices for Pie/Donut, mapped Y columns for Cartesian charts
+  const colorTargetItems: { key: string; label: string; color: string }[] = (() => {
+    if (!activeChart) return [];
+    if (isCircular) {
+      const xColId = activeChart.mapping.xColumnId;
+      const firstY = activeChart.mapping.yColumnIds[0];
+      const seen = new Set<string>();
+      const slices: { key: string; label: string; color: string }[] = [];
+      dataset.rows.forEach((row, idx) => {
+        const val = firstY ? row[firstY] : null;
+        if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) return;
+        const label = xColId ? String(row[xColId] ?? `#${idx + 1}`) : `#${idx + 1}`;
+        if (seen.has(label) || slices.length >= 10) return;
+        seen.add(label);
+        slices.push({
+          key: label,
+          label,
+          color:
+            customSeriesColors?.[label] ??
+            activePaletteColors[slices.length % activePaletteColors.length],
+        });
+      });
+      return slices;
+    }
+
+    return activeChart.mapping.yColumnIds
+      .map((colId, idx) => {
+        const col = dataset.columns.find((c) => c.id === colId);
+        if (!col) return null;
+        return {
+          key: col.id,
+          label: col.name,
+          color:
+            customSeriesColors?.[col.id] ??
+            activePaletteColors[idx % activePaletteColors.length],
+        };
+      })
+      .filter((item): item is { key: string; label: string; color: string } => item !== null);
+  })();
 
   const appThemeChoices: {
     value: AppColorSchemePreference;
@@ -220,6 +290,49 @@ export function StyleTab() {
             })}
           </div>
         </div>
+
+        {/* Per-Series / Per-Slice Custom Color Overrides */}
+        {activeChart && colorTargetItems.length > 0 ? (
+          <div className="border-t border-[var(--imd-border-subtle)] pt-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-[var(--imd-text-secondary)]">
+                Warna per {isCircular ? 'Irisan' : 'Seri'}
+              </span>
+              {hasCustomSeriesColors ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearSeriesColors(activeChart.id);
+                    announceStatus('Warna kustom seri dikembalikan ke palet');
+                  }}
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-[var(--imd-accent)] hover:bg-[var(--imd-bg-hover)]"
+                >
+                  <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
+                  Reset Warna
+                </button>
+              ) : null}
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {colorTargetItems.map((item) => (
+                <label
+                  key={item.key}
+                  className="inline-flex max-w-[130px] cursor-pointer items-center gap-1.5 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-1.5 py-0.5 text-[11px] text-[var(--imd-text-primary)]"
+                >
+                  <input
+                    type="color"
+                    aria-label={`Warna kustom ${item.label}`}
+                    value={item.color}
+                    onChange={(event) =>
+                      setSeriesColor(activeChart.id, item.key, event.target.value)
+                    }
+                    className="h-3.5 w-3.5 shrink-0 cursor-pointer border-0 bg-transparent p-0"
+                  />
+                  <span className="truncate">{item.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {/* Column 3: Typography, Data Labels & Axis Collision Handling */}
@@ -253,6 +366,57 @@ export function StyleTab() {
                   className="rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-2 py-1 text-xs text-[var(--imd-text-primary)]"
                 />
               </label>
+            </div>
+
+            {/* Publication Font Family & Text Scale */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <label className="inline-flex items-center gap-1 text-[var(--imd-text-secondary)]">
+                <span>Font</span>
+                <select
+                  aria-label="Jenis font grafik"
+                  value={
+                    CHART_FONT_OPTIONS.find((opt) => opt.value === activeChart.style.fontFamily)
+                      ?.value ?? CHART_FONT_OPTIONS[0].value
+                  }
+                  onChange={(event) => {
+                    updateChartStyle(activeChart.id, { fontFamily: event.target.value });
+                    const picked = CHART_FONT_OPTIONS.find((o) => o.value === event.target.value);
+                    announceStatus(`Font grafik diubah ke ${picked?.label ?? 'kustom'}`);
+                  }}
+                  className="rounded border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-1.5 py-0.5 text-xs text-[var(--imd-text-primary)]"
+                >
+                  {CHART_FONT_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="flex items-center gap-1">
+                <span className="text-[var(--imd-text-secondary)]">Teks:</span>
+                {FONT_SCALE_OPTIONS.map(({ value, label }) => {
+                  const active = (activeChart.style.fontScale ?? 'md') === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        updateChartStyle(activeChart.id, { fontScale: value });
+                        announceStatus(`Ukuran teks grafik diatur ke ${label}`);
+                      }}
+                      className={`rounded border px-1.5 py-0.5 text-[11px] font-medium ${
+                        active
+                          ? 'border-[var(--imd-accent)] bg-[var(--imd-bg-active)] text-[var(--imd-accent)]'
+                          : 'border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--imd-text-primary)]">
@@ -426,6 +590,36 @@ export function StyleTab() {
                 <span>Auto-Wrap Label</span>
               </label>
             </div>
+
+            {/* Non-Destructive Chart Display Sort Order */}
+            {activeChart.type !== 'box-plot' ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--imd-border-subtle)] pt-1.5 text-[11px]">
+                <span className="text-[var(--imd-text-secondary)]">Urutan Grafik:</span>
+                <div className="flex items-center gap-1">
+                  {SORT_OPTIONS.map(({ value, label }) => {
+                    const active = (activeChart.sortOrder ?? 'none') === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setChartSortOrder(activeChart.id, value);
+                          announceStatus(`Urutan grafik diatur ke ${label}`);
+                        }}
+                        className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
+                          active
+                            ? 'border-[var(--imd-accent)] bg-[var(--imd-bg-active)] text-[var(--imd-accent)]'
+                            : 'border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
           </>
         ) : null}
       </div>

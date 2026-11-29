@@ -5,6 +5,38 @@ export type ResolvedAppTheme = 'light' | 'dark';
 export type ControlDeckTab = 'data' | 'chart-type' | 'style' | 'analysis';
 
 export const COLOR_SCHEME_STORAGE_KEY = 'imd-color-scheme';
+export const STAGE_HEIGHT_STORAGE_KEY = 'dyd-stage-height';
+export const DEFAULT_STAGE_HEIGHT_PERCENT = 58;
+export const MIN_STAGE_HEIGHT_PERCENT = 35;
+export const MAX_STAGE_HEIGHT_PERCENT = 75;
+
+function clampStageHeight(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_STAGE_HEIGHT_PERCENT;
+  return Math.min(MAX_STAGE_HEIGHT_PERCENT, Math.max(MIN_STAGE_HEIGHT_PERCENT, Math.round(value)));
+}
+
+function readStoredStageHeight(): number {
+  if (typeof window === 'undefined') return DEFAULT_STAGE_HEIGHT_PERCENT;
+  try {
+    const raw = window.localStorage.getItem(STAGE_HEIGHT_STORAGE_KEY);
+    if (raw) {
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed)) return clampStageHeight(parsed);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return DEFAULT_STAGE_HEIGHT_PERCENT;
+}
+
+function persistStageHeight(pct: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STAGE_HEIGHT_STORAGE_KEY, String(pct));
+  } catch {
+    // Ignore storage access errors
+  }
+}
 
 function getSystemTheme(): ResolvedAppTheme {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -76,6 +108,8 @@ export interface UiStoreState {
   isAnnotationMode: boolean;
   selectedAnnotationId: string | null;
   statusMessage: string;
+  statusSeq: number;
+  stageHeightPercent: number;
 
   setAppThemePreference: (pref: AppColorSchemePreference) => void;
   toggleAppTheme: () => void;
@@ -93,6 +127,9 @@ export interface UiStoreState {
   toggleAnnotationMode: () => void;
   setSelectedAnnotationId: (id: string | null) => void;
   announceStatus: (message: string) => void;
+  clearStatusMessage: () => void;
+  setStageHeightPercent: (pct: number) => void;
+  resetStageHeight: () => void;
   resetUiState: () => void;
 }
 
@@ -121,6 +158,8 @@ export const useUiStore = create<UiStoreState>((set, get) => ({
   isAnnotationMode: false,
   selectedAnnotationId: null,
   statusMessage: '',
+  statusSeq: 0,
+  stageHeightPercent: readStoredStageHeight(),
 
   setAppThemePreference: (pref) => {
     persistSchemePreference(pref);
@@ -171,7 +210,21 @@ export const useUiStore = create<UiStoreState>((set, get) => ({
       selectedAnnotationId: !state.isAnnotationMode ? state.selectedAnnotationId : null,
     })),
   setSelectedAnnotationId: (id) => set({ selectedAnnotationId: id }),
-  announceStatus: (message) => set({ statusMessage: message }),
+  announceStatus: (message) =>
+    set((state) => ({
+      statusMessage: message,
+      statusSeq: state.statusSeq + 1,
+    })),
+  clearStatusMessage: () => set({ statusMessage: '' }),
+  setStageHeightPercent: (pct) => {
+    const clamped = clampStageHeight(pct);
+    persistStageHeight(clamped);
+    set({ stageHeightPercent: clamped });
+  },
+  resetStageHeight: () => {
+    persistStageHeight(DEFAULT_STAGE_HEIGHT_PERCENT);
+    set({ stageHeightPercent: DEFAULT_STAGE_HEIGHT_PERCENT });
+  },
 
   resetUiState: () => {
     const fresh = getInitialThemeState();
@@ -188,6 +241,8 @@ export const useUiStore = create<UiStoreState>((set, get) => ({
       isAnnotationMode: false,
       selectedAnnotationId: null,
       statusMessage: '',
+      statusSeq: 0,
+      stageHeightPercent: DEFAULT_STAGE_HEIGHT_PERCENT,
     });
   },
 }));

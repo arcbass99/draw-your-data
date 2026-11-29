@@ -16,7 +16,7 @@ import {
   ReferenceLinesLayer,
   SummaryStatsBox,
 } from '@/engine/charts/AnalysisOverlays';
-import type { ChartRendererProps } from '@/engine/charts/types';
+import { getFontScaleMultiplier, type ChartRendererProps } from '@/engine/charts/types';
 
 /**
  * Pure React + D3 Box-and-Whisker Plot renderer.
@@ -101,8 +101,9 @@ export function BoxPlotChart({
     ? computeSummaryStats(extractChartNumericValues(dataset, chart))
     : null;
 
-  const fontSizeAxis = isMultiChart ? 12 : 13.5;
-  const fontSizeTitle = isMultiChart ? 13 : 15;
+  const fs = getFontScaleMultiplier(chart.style.fontScale);
+  const fontSizeAxis = Math.round((isMultiChart ? 12 : 13.5) * fs * 10) / 10;
+  const fontSizeTitle = Math.round((isMultiChart ? 13 : 15) * fs * 10) / 10;
 
   return (
     <g data-chart-type="box-plot" fontFamily={chart.style.fontFamily}>
@@ -161,7 +162,10 @@ export function BoxPlotChart({
 
       {groups.map((g) => {
         const cx = (xBand(g.id) ?? plotLeft) + xBand.bandwidth() / 2;
-        const color = palette[g.colorIndex % palette.length];
+        const color =
+          chart.style.seriesColors?.[g.id] ??
+          chart.style.seriesColors?.[g.label] ??
+          palette[g.colorIndex % palette.length];
         const safeVal = (v: number) => (yAxis.isLogActive ? Math.max(yAxis.domain[0], v) : v);
         const yWhiskerLow = yAxis.scale(safeVal(g.whiskerLow));
         const yWhiskerHigh = yAxis.scale(safeVal(g.whiskerHigh));

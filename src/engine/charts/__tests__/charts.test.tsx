@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '@/app/App';
+import { applyChartSort, getMappedSeries } from '@/engine/charts/types';
 import { useProjectStore } from '@/store/useProjectStore';
 import { COLOR_SCHEME_STORAGE_KEY, useUiStore } from '@/store/useUiStore';
 
@@ -77,5 +78,44 @@ describe('Milestone 3 — Modular D3 Bar/Line Renderers & Interactive Smart Axis
     expect(resetChart.scales.y.min).toBeNull();
     expect(resetChart.scales.y.max).toBeNull();
     expect(resetChart.scales.y.step).toBeNull();
+  });
+
+  it('supports non-destructive chart sort (with nulls last), per-series color overrides, palette reset, and font scale', () => {
+    useProjectStore.getState().loadSampleData('quarterly-revenue-presentation');
+    const state = useProjectStore.getState();
+    const chart = state.project.charts[0];
+    const xKey = chart.mapping.xColumnId!;
+    const y1Key = chart.mapping.yColumnIds[0];
+    const y2Key = chart.mapping.yColumnIds[1];
+    const datasetWithNull = {
+      ...state.project.dataset,
+      rows: [
+        { [xKey]: 'Q1', [y1Key]: 50, [y2Key]: 20 },
+        { [xKey]: 'Q2', [y1Key]: null, [y2Key]: 10 },
+        { [xKey]: 'Q3', [y1Key]: 120, [y2Key]: 40 },
+        { [xKey]: 'Q4', [y1Key]: 30, [y2Key]: 15 },
+      ],
+    };
+
+    const asc = applyChartSort(datasetWithNull, { ...chart, sortOrder: 'asc' });
+    expect(asc.rows.map((r) => r[xKey])).toEqual(['Q4', 'Q1', 'Q3', 'Q2']);
+
+    const desc = applyChartSort(datasetWithNull, { ...chart, sortOrder: 'desc' });
+    expect(desc.rows.map((r) => r[xKey])).toEqual(['Q3', 'Q1', 'Q4', 'Q2']);
+
+    const orig = applyChartSort(datasetWithNull, { ...chart, sortOrder: 'none' });
+    expect(orig.rows.map((r) => r[xKey])).toEqual(['Q1', 'Q2', 'Q3', 'Q4']);
+
+    // Per-series color override applies cleanly and clears when switching palette preset
+    useProjectStore.getState().setSeriesColor(chart.id, y1Key, '#FF0088');
+    const customSeries = getMappedSeries(
+      useProjectStore.getState().project.charts[0],
+      useProjectStore.getState().project.dataset,
+      ['#2563EB', '#F97316'],
+    );
+    expect(customSeries[0].color).toBe('#FF0088');
+
+    useProjectStore.getState().updateChartStyle(chart.id, { palette: 'okabe-ito' });
+    expect(useProjectStore.getState().project.charts[0].style.seriesColors).toBeUndefined();
   });
 });

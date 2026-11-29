@@ -5,7 +5,7 @@ import {
 } from '@/engine/stats/calculations';
 import { ChartLegend } from '@/engine/charts/ChartLegend';
 import { SummaryStatsBox } from '@/engine/charts/AnalysisOverlays';
-import type { ChartRendererProps } from '@/engine/charts/types';
+import { getFontScaleMultiplier, type ChartRendererProps } from '@/engine/charts/types';
 
 /**
  * Pure React + D3 Pie & Donut Chart renderer (`d3-shape` `pie()` & `arc()`).
@@ -75,10 +75,14 @@ export function PieDonutChart({
     ? computeSummaryStats(extractChartNumericValues(dataset, chart))
     : null;
 
+  const fs = getFontScaleMultiplier(chart.style.fontScale);
+  const sliceColor = (label: string, idx: number) =>
+    chart.style.seriesColors?.[label] ?? palette[idx % palette.length];
+
   const legendSeries = items.map((item, idx) => ({
     id: `slice-${idx}`,
     name: item.label,
-    color: palette[idx % palette.length],
+    color: sliceColor(item.label, idx),
   }));
 
   return (
@@ -91,6 +95,7 @@ export function PieDonutChart({
         width={Math.max(80, bounds.width - 40)}
         inkColor={ink.primary}
         fontFamily={chart.style.fontFamily}
+        fontScale={fs}
       />
       <g transform={`translate(${cx}, ${cy})`}>
         {arcs.map((slice, idx) => {
@@ -109,7 +114,7 @@ export function PieDonutChart({
               <path
                 data-tooltip={`${slice.data.label}: ${valStr} (${pct}%)`}
                 d={d ?? undefined}
-                fill={palette[idx % palette.length]}
+                fill={sliceColor(slice.data.label, idx)}
                 stroke={ink.markerStroke}
                 strokeWidth={2}
               />
@@ -119,7 +124,7 @@ export function PieDonutChart({
                   y={ly + 4}
                   textAnchor="middle"
                   fill="#FFFFFF"
-                  fontSize={12}
+                  fontSize={Math.round(12 * fs * 10) / 10}
                   fontWeight={700}
                 >
                   {chart.style.dataLabels.showPercentage

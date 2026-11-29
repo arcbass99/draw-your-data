@@ -15,6 +15,8 @@ import {
   LineAreaChart,
   PieDonutChart,
   ScatterChart,
+  applyChartSort,
+  getFontScaleMultiplier,
   type ChartInkPalette,
   type SlotBounds,
 } from '@/engine/charts';
@@ -92,7 +94,10 @@ function ChartSlot({
 }: SlotContainerProps) {
   const palette = COLOR_PALETTES[chart.style.palette]?.colors ?? ['#2563EB', '#F97316'];
   // BoxPlot needs the raw individual observations to compute true quartiles & outliers
-  const activeDataset = chart.type === 'box-plot' ? rawDataset : effectiveDataset;
+  const baseDataset = chart.type === 'box-plot' ? rawDataset : effectiveDataset;
+  const activeDataset =
+    chart.type === 'box-plot' ? baseDataset : applyChartSort(baseDataset, chart);
+  const fontScale = getFontScaleMultiplier(chart.style.fontScale);
   const hasPlotData =
     activeDataset.rows.length > 0 && hasAnyNumericData(activeDataset, chart.mapping.yColumnIds);
 
@@ -130,7 +135,7 @@ function ChartSlot({
         x={bounds.x + 8}
         y={bounds.y + 24}
         fill={ink.primary}
-        fontSize={isMultiChart ? 21 : 26}
+        fontSize={Math.round((isMultiChart ? 21 : 26) * fontScale * 10) / 10}
         fontWeight={700}
         fontFamily={chart.style.fontFamily}
       >
@@ -141,7 +146,7 @@ function ChartSlot({
           x={bounds.x + 8}
           y={bounds.y + 48}
           fill={ink.muted}
-          fontSize={isMultiChart ? 13.5 : 15}
+          fontSize={Math.round((isMultiChart ? 13.5 : 15) * fontScale * 10) / 10}
           fontWeight={400}
           fontFamily={chart.style.fontFamily}
         >

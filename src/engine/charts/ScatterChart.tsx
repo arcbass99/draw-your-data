@@ -19,7 +19,11 @@ import {
   SummaryStatsBox,
   type ErrorBarDatum,
 } from '@/engine/charts/AnalysisOverlays';
-import { getMappedSeries, type ChartRendererProps } from '@/engine/charts/types';
+import {
+  getFontScaleMultiplier,
+  getMappedSeries,
+  type ChartRendererProps,
+} from '@/engine/charts/types';
 
 /**
  * Pure React + D3 Scatter / Dot Plot renderer with:
@@ -181,8 +185,10 @@ export function ScatterChart({
     ? computeSummaryStats(extractChartNumericValues(dataset, chart))
     : null;
 
-  const fontSizeAxis = isMultiChart ? 12 : 13.5;
-  const fontSizeTitle = isMultiChart ? 13 : 15;
+  const fs = getFontScaleMultiplier(chart.style.fontScale);
+  const fontSizeAxis = Math.round((isMultiChart ? 12 : 13.5) * fs * 10) / 10;
+  const fontSizeTitle = Math.round((isMultiChart ? 13 : 15) * fs * 10) / 10;
+  const fontSizeDataLabel = Math.round(11.5 * fs * 10) / 10;
 
   return (
     <g data-chart-type="scatter" fontFamily={chart.style.fontFamily}>
@@ -194,6 +200,7 @@ export function ScatterChart({
         width={plotW}
         inkColor={ink.primary}
         fontFamily={chart.style.fontFamily}
+        fontScale={fs}
       />
 
       {chart.style.showGrid
@@ -296,7 +303,7 @@ export function ScatterChart({
                     y={cy - 11}
                     textAnchor="middle"
                     fill={ink.primary}
-                    fontSize={11.5}
+                    fontSize={fontSizeDataLabel}
                     fontWeight={600}
                   >
                     {valY.toFixed(chart.style.dataLabels.decimals)}

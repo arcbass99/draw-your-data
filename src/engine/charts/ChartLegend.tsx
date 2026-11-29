@@ -10,6 +10,7 @@ export interface ChartLegendProps {
   width: number;
   inkColor: string;
   fontFamily: string;
+  fontScale?: number;
   variant?: 'swatch' | 'line';
 }
 
@@ -21,14 +22,18 @@ export function ChartLegend({
   width,
   inkColor,
   fontFamily,
+  fontScale = 1,
   variant = 'swatch',
 }: ChartLegendProps) {
   if (position === 'none' || series.length <= 1) {
     return null;
   }
 
+  const labelSize = Math.round(13 * fontScale * 10) / 10;
   // Approximate horizontal pill spacing for clean SVG layout without DOM measurement
-  const itemWidths = series.map((s) => Math.max(84, s.name.length * 8.2 + 34));
+  const itemWidths = series.map((s) =>
+    Math.max(84, s.name.length * (8.2 * fontScale) + 34),
+  );
   const totalW = itemWidths.reduce((sum, w) => sum + w, 0);
 
   let cursorX = x;
@@ -65,7 +70,7 @@ export function ChartLegend({
               x={variant === 'line' ? 22 : 18}
               y={10.5}
               fill={inkColor}
-              fontSize={13}
+              fontSize={labelSize}
               fontWeight={500}
             >
               {renderRichSvgText(item.name)}

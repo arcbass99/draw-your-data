@@ -128,6 +128,8 @@ export type PaletteId =
   | 'academic-grayscale'
   | 'editorial-earth';
 export type LegendPosition = 'none' | 'top' | 'top-right' | 'bottom' | 'right';
+export type ChartFontScale = 'sm' | 'md' | 'lg';
+export type ChartSortOrder = 'none' | 'asc' | 'desc';
 
 export interface DataLabelsConfig {
   enabled: boolean;
@@ -139,6 +141,10 @@ export interface ChartStyle {
   preset: StylePresetId;
   palette: PaletteId;
   fontFamily: string;
+  /** Optional relative typography scale for chart labels & titles (defaults to 'md') */
+  fontScale?: ChartFontScale;
+  /** Optional per-series (or per-slice on Pie/Donut) hex color overrides */
+  seriesColors?: Record<string, string>;
   showGrid: boolean;
   showTickMarks: boolean;
   cornerRadius: number;
@@ -188,6 +194,8 @@ export interface ChartConfig {
   type: ChartType;
   title: string;
   subtitle: string;
+  /** Non-destructive display sort order by primary Y series */
+  sortOrder?: ChartSortOrder;
   mapping: ChartMapping;
   scales: ChartScales;
   style: ChartStyle;

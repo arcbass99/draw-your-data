@@ -14,6 +14,7 @@ import {
   Calendar,
   ClipboardPaste,
   Columns3,
+  Download,
   Eraser,
   Hash,
   Loader2,
@@ -41,6 +42,7 @@ import {
 } from '@/engine/stats/sanitizer';
 import { validateChartDataset } from '@/engine/stats/validation';
 import { importDataFile } from '@/engine/stats/fileImport';
+import { exportDatasetToCsv } from '@/store/projectFiles';
 
 export interface DataTabProps {
   expanded?: boolean;
@@ -59,6 +61,7 @@ export function DataTab({ expanded = false }: DataTabProps) {
   const pendingFocusRef = useRef<{ row: number; col: number } | null>(null);
 
   const dataset = useProjectStore((s) => s.project.dataset);
+  const projectName = useProjectStore((s) => s.project.meta.name);
   const charts = useProjectStore((s) => s.project.charts);
   const hasStarted = useProjectStore((s) => s.hasStarted);
 
@@ -385,6 +388,19 @@ export function DataTab({ expanded = false }: DataTabProps) {
           >
             <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
             Transpose
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const filename = exportDatasetToCsv(dataset, projectName);
+              announceStatus(`Tabel diekspor ke ${filename}`);
+            }}
+            title="Unduh tabel data bersih sebagai berkas .csv"
+            className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Ekspor CSV</span>
           </button>
 
           {/* 1-Click Smart Unit Stripper — appears automatically when dirty units are detected */}

@@ -27,10 +27,14 @@ const ASPECT_RATIOS: AspectRatio[] = ['16:9', '4:3', '1:1'];
 export function FloatingBar() {
   const toolbarRef = useRef<HTMLDivElement | null>(null);
   const brandMenuRef = useRef<HTMLDivElement | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copying' | 'copied'>('idle');
   const [isBrandMenuOpen, setBrandMenuOpen] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
 
   const projectName = useProjectStore((s) => s.project.meta.name);
+  const setProjectName = useProjectStore((s) => s.setProjectName);
   const aspectRatio = useProjectStore((s) => s.project.canvas.aspectRatio);
   const canvasBg = useProjectStore((s) => s.project.canvas.background);
   const hasChart = useProjectStore(
@@ -78,6 +82,27 @@ export function FloatingBar() {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isBrandMenuOpen]);
+
+  useEffect(() => {
+    if (isEditingName) {
+      nameInputRef.current?.focus();
+      nameInputRef.current?.select();
+    }
+  }, [isEditingName]);
+
+  const startEditingProjectName = () => {
+    setNameDraft(projectName);
+    setIsEditingName(true);
+  };
+
+  const commitProjectName = () => {
+    const cleaned = nameDraft.trim() || 'Proyek Tanpa Judul';
+    setIsEditingName(false);
+    if (cleaned !== projectName) {
+      setProjectName(cleaned);
+      announceStatus(`Nama proyek diubah menjadi "${cleaned}"`);
+    }
+  };
 
   const handleNavigateAbout = (event: MouseEvent<HTMLAnchorElement>, route: AppRoute) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -231,10 +256,37 @@ export function FloatingBar() {
               Nafis
             </a>
           </span>
-          <span className="hidden text-xs text-[var(--imd-text-muted)] 2xl:inline">/</span>
-          <span className="hidden max-w-[140px] truncate text-xs font-medium text-[var(--imd-text-secondary)] 2xl:inline">
-            {projectName}
-          </span>
+          <span className="hidden text-xs text-[var(--imd-text-muted)] lg:inline">/</span>
+          {isEditingName ? (
+            <input
+              ref={nameInputRef}
+              type="text"
+              aria-label="Edit nama proyek"
+              value={nameDraft}
+              onChange={(event) => setNameDraft(event.target.value)}
+              onBlur={commitProjectName}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  commitProjectName();
+                } else if (event.key === 'Escape') {
+                  event.preventDefault();
+                  setIsEditingName(false);
+                }
+              }}
+              className="hidden w-36 rounded border border-[var(--imd-accent)] bg-[var(--imd-bg-surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--imd-text-primary)] lg:inline-block"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={startEditingProjectName}
+              title="Klik untuk mengganti nama proyek"
+              aria-label={`Nama proyek: ${projectName}. Klik untuk mengubah`}
+              className="hidden max-w-[140px] cursor-pointer truncate rounded px-1 py-0.5 text-xs font-medium text-[var(--imd-text-secondary)] transition-colors hover:bg-[var(--imd-bg-hover)] hover:text-[var(--imd-text-primary)] lg:inline-block"
+            >
+              {projectName}
+            </button>
+          )}
         </div>
 
         {/* 2 compact equal-sized pill-cards matching the Draw Your Data brand pill */}

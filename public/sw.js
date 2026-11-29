@@ -1,10 +1,12 @@
-const CACHE_NAME = 'draw-your-data-v1';
+const CACHE_NAME = 'draw-your-data-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(['/', '/index.html', '/favicon.svg', '/manifest.webmanifest']).catch(() => {}),
+      cache
+        .addAll(['/', '/index.html', '/favicon.svg', '/icon-192.png', '/manifest.webmanifest'])
+        .catch(() => {}),
     ),
   );
 });

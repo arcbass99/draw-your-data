@@ -24,7 +24,11 @@ import {
   SummaryStatsBox,
   type ErrorBarDatum,
 } from '@/engine/charts/AnalysisOverlays';
-import { getMappedSeries, type ChartRendererProps } from '@/engine/charts/types';
+import {
+  getFontScaleMultiplier,
+  getMappedSeries,
+  type ChartRendererProps,
+} from '@/engine/charts/types';
 
 interface SeriesDatum {
   xPx: number;
@@ -209,8 +213,10 @@ export function LineAreaChart({
   const areaBaselineY = yAxis.isLogActive
     ? plotBottom
     : yAxis.scale(Math.max(yAxis.domain[0], Math.min(yAxis.domain[1], 0)));
-  const fontSizeAxis = isMultiChart ? 12 : 13.5;
-  const fontSizeTitle = isMultiChart ? 13 : 15;
+  const fs = getFontScaleMultiplier(chart.style.fontScale);
+  const fontSizeAxis = Math.round((isMultiChart ? 12 : 13.5) * fs * 10) / 10;
+  const fontSizeTitle = Math.round((isMultiChart ? 13 : 15) * fs * 10) / 10;
+  const fontSizeDataLabel = Math.round(12 * fs * 10) / 10;
 
   // Build Error Bars & Linear Regression overlays
   const errorBars: ErrorBarDatum[] = [];
@@ -296,6 +302,7 @@ export function LineAreaChart({
         width={plotW}
         inkColor={ink.primary}
         fontFamily={chart.style.fontFamily}
+        fontScale={fs}
         variant="line"
       />
 
@@ -450,7 +457,7 @@ export function LineAreaChart({
                     y={pt.yPx! - 12}
                     textAnchor="middle"
                     fill={ink.primary}
-                    fontSize={12}
+                    fontSize={fontSizeDataLabel}
                     fontWeight={600}
                   >
                     {pt.yVal!.toFixed(chart.style.dataLabels.decimals)}

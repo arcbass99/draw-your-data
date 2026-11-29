@@ -32,6 +32,14 @@ const FAQ_ITEMS: { q: string; a: string }[] = [
   },
 ];
 
+const V02_HIGHLIGHTS: string[] = [
+  'Warna kustom per seri (dan per irisan pada Pie/Donut) dilengkapi tombol Reset Warna.',
+  'Pilihan font publikasi (Sans Inter, Serif Jurnal, Monospace) serta skala ukuran teks grafik (Kecil, Normal, Besar) yang konsisten di preview, SVG, PNG, dan PDF.',
+  'Sortir urutan grafik non-destruktif (Asli, Naik, Turun) tanpa mengubah tabel asli, ditambah ekspor tabel bersih ke berkas .csv.',
+  'Ergonomi editor baru: notifikasi toast visual, drag-and-drop berkas (.csv, .xlsx, .ods, .imd) langsung ke layar, garis pemisah panel yang bisa digeser, dan edit nama proyek langsung di header.',
+  'Peningkatan web publik & PWA: banner preview Open Graph (1200×630), ikon PNG (192×192, 512×512, apple-touch-icon), robots.txt, sitemap.xml, dan pembaruan cache offline.',
+];
+
 const V01_HIGHLIGHTS: string[] = [
   '11 tipe grafik vektor SVG murni (Bar Vertikal, Bar Horizontal, Grouped Bar, Stacked Bar, Line, Area, Pie, Donut, Scatter, Box Plot, serta Combo dengan Dual Y-Axis) dan tata letak Multi-Chart (1×1, 1×2, 2×2).',
   'Pengolahan data langsung di tabel interaktif, termasuk Smart Paste dari Excel atau Google Sheets, unggah berkas .csv/.xlsx/.ods, pembersih satuan otomatis, pemisah desimal regional, deteksi tanggal (Time-Series), Transpose, dan pengaturan sel kosong.',
@@ -140,9 +148,8 @@ export function AboutAppPage() {
             Anda tanpa mengunggah data ke server.
           </p>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--imd-text-secondary)]">
-            Versi <strong>v0.1</strong> merupakan rilis pertama dari Draw Your Data. Aplikasi ini
-            dirancang agar mahasiswa, peneliti, dan pembuat materi presentasi dapat mengubah data
-            tabel menjadi grafik yang rapi, akurat, dan siap pakai dengan cepat.
+            Aplikasi ini dirancang agar mahasiswa, peneliti, dan pembuat materi presentasi dapat
+            mengubah data tabel menjadi grafik yang rapi, akurat, dan siap pakai dengan cepat.
           </p>
         </section>
 
@@ -152,24 +159,46 @@ export function AboutAppPage() {
             Riwayat Pengembangan
           </h2>
 
-          <div className="mt-4 rounded-xl border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-elevated)] p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-[var(--imd-accent)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--imd-accent-text)]">
-                  v0.1
-                </span>
-                <h3 className="text-sm font-semibold text-[var(--imd-text-primary)]">
-                  Rilis Perdana
-                </h3>
+          <div className="mt-4 flex flex-col gap-3.5">
+            <div className="rounded-xl border border-[var(--imd-accent)]/35 bg-[var(--imd-bg-elevated)] p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="rounded bg-[var(--imd-accent)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--imd-accent-text)]">
+                    v0.2
+                  </span>
+                  <h3 className="text-sm font-semibold text-[var(--imd-text-primary)]">
+                    Ergonomi Editor, Kustomisasi Grafik &amp; Polish Publik
+                  </h3>
+                </div>
+                <span className="text-xs text-[var(--imd-text-muted)]">Versi terbaru</span>
               </div>
-              <span className="text-xs text-[var(--imd-text-muted)]">Versi pertama</span>
+
+              <ul className="mt-3.5 list-disc space-y-2 pl-5 text-xs leading-relaxed text-[var(--imd-text-secondary)]">
+                {V02_HIGHLIGHTS.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
 
-            <ul className="mt-3.5 list-disc space-y-2 pl-5 text-xs leading-relaxed text-[var(--imd-text-secondary)]">
-              {V01_HIGHLIGHTS.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+            <div className="rounded-xl border border-[var(--imd-border-subtle)] bg-[var(--imd-bg-elevated)] p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="rounded bg-[var(--imd-bg-hover)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--imd-text-primary)]">
+                    v0.1
+                  </span>
+                  <h3 className="text-sm font-semibold text-[var(--imd-text-primary)]">
+                    Rilis Perdana
+                  </h3>
+                </div>
+                <span className="text-xs text-[var(--imd-text-muted)]">Versi pertama</span>
+              </div>
+
+              <ul className="mt-3.5 list-disc space-y-2 pl-5 text-xs leading-relaxed text-[var(--imd-text-secondary)]">
+                {V01_HIGHLIGHTS.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 

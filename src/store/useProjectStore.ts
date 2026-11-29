@@ -13,6 +13,7 @@ import {
   type ChartAnalysis,
   type ChartConfig,
   type ChartMapping,
+  type ChartSortOrder,
   type ChartStyle,
   type ChartType,
   type ColumnRole,
@@ -259,6 +260,9 @@ export interface ProjectStoreState extends TrackedProjectSlice {
   removeReferenceLine: (chartId: string, refLineId: string) => void;
   applyStylePreset: (chartId: string, presetId: StylePresetId) => void;
   updateChartStyle: (chartId: string, patch: Partial<ChartStyle>) => void;
+  setSeriesColor: (chartId: string, seriesKey: string, hex: string) => void;
+  clearSeriesColors: (chartId: string) => void;
+  setChartSortOrder: (chartId: string, sortOrder: ChartSortOrder) => void;
   applyThemeTemplate: (template: ThemeTemplate) => void;
   addAnnotation: (annotation: Annotation) => void;
   updateAnnotation: (id: string, patch: Partial<Annotation>) => void;
@@ -1104,19 +1108,70 @@ export const useProjectStore = create<ProjectStoreState>()(
         set((state) => ({
           project: touchProject({
             ...state.project,
+            charts: state.project.charts.map((chart) => {
+              if (chart.id !== chartId) return chart;
+              const shouldClearCustomColors =
+                'palette' in patch && !('seriesColors' in patch);
+              return {
+                ...chart,
+                style: {
+                  ...chart.style,
+                  ...patch,
+                  ...(shouldClearCustomColors ? { seriesColors: undefined } : {}),
+                  dataLabels: patch.dataLabels
+                    ? { ...chart.style.dataLabels, ...patch.dataLabels }
+                    : chart.style.dataLabels,
+                },
+              };
+            }),
+          }),
+        })),
+
+      setSeriesColor: (chartId, seriesKey, hex) =>
+        set((state) => ({
+          project: touchProject({
+            ...state.project,
             charts: state.project.charts.map((chart) =>
               chart.id === chartId
                 ? {
                     ...chart,
                     style: {
                       ...chart.style,
-                      ...patch,
-                      dataLabels: patch.dataLabels
-                        ? { ...chart.style.dataLabels, ...patch.dataLabels }
-                        : chart.style.dataLabels,
+                      seriesColors: {
+                        ...(chart.style.seriesColors ?? {}),
+                        [seriesKey]: hex,
+                      },
                     },
                   }
                 : chart,
+            ),
+          }),
+        })),
+
+      clearSeriesColors: (chartId) =>
+        set((state) => ({
+          project: touchProject({
+            ...state.project,
+            charts: state.project.charts.map((chart) =>
+              chart.id === chartId
+                ? {
+                    ...chart,
+                    style: {
+                      ...chart.style,
+                      seriesColors: undefined,
+                    },
+                  }
+                : chart,
+            ),
+          }),
+        })),
+
+      setChartSortOrder: (chartId, sortOrder) =>
+        set((state) => ({
+          project: touchProject({
+            ...state.project,
+            charts: state.project.charts.map((chart) =>
+              chart.id === chartId ? { ...chart, sortOrder } : chart,
             ),
           }),
         })),

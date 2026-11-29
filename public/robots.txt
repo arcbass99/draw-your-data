@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://draw-your-data.vercel.app/sitemap.xml

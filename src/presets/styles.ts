@@ -63,6 +63,18 @@ export interface CanvasBackgroundPreset {
   background: CanvasBackground;
 }
 
+export interface ChartFontOption {
+  id: 'sans' | 'serif' | 'mono';
+  label: string;
+  value: string;
+}
+
+export const CHART_FONT_OPTIONS: ChartFontOption[] = [
+  { id: 'sans', label: 'Sans (Inter)', value: 'Inter, system-ui, sans-serif' },
+  { id: 'serif', label: 'Serif (Jurnal)', value: "Georgia, 'Times New Roman', Times, serif" },
+  { id: 'mono', label: 'Monospace', value: "'JetBrains Mono', Consolas, ui-monospace, monospace" },
+];
+
 export const CANVAS_BACKGROUND_PRESETS: CanvasBackgroundPreset[] = [
   {
     id: 'white',

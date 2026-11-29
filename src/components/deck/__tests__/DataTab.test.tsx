@@ -4,6 +4,7 @@ import { App } from '@/app/App';
 import { useProjectStore } from '@/store/useProjectStore';
 import { COLOR_SCHEME_STORAGE_KEY, useUiStore } from '@/store/useUiStore';
 import { parseTabularString } from '@/engine/stats/sanitizer';
+import { buildDatasetCsv } from '@/store/projectFiles';
 
 describe('Milestone 2 — DataTab Keyboard Grid, Unit Stripper, Transpose & Missing Value Policy', () => {
   beforeEach(() => {
@@ -100,5 +101,44 @@ describe('Milestone 2 — DataTab Keyboard Grid, Unit Stripper, Transpose & Miss
       'A',
       'B',
     ]);
+  });
+
+  it('builds clean CSV output and wires StyleTab font, text scale, per-series color, and sort controls', () => {
+    render(<App />);
+    act(() => {
+      useProjectStore.getState().loadSampleData('quarterly-revenue-presentation');
+    });
+
+    // Clean CSV builder produces valid headers and rows
+    const csv = buildDatasetCsv(useProjectStore.getState().project.dataset);
+    expect(csv).toContain('Kuartal,Pendapatan (Jt),Target (Jt)');
+    expect(csv).toContain('Q1,42.5,40');
+    expect(screen.getByRole('button', { name: /Ekspor CSV/i })).toBeTruthy();
+
+    // Open Gaya tab and test Font, Text Scale, Per-Series Color + Reset, and Sort Order
+    fireEvent.click(screen.getByRole('tab', { name: 'Gaya' }));
+
+    const fontSelect = screen.getByLabelText('Jenis font grafik') as HTMLSelectElement;
+    fireEvent.change(fontSelect, {
+      target: { value: "Georgia, 'Times New Roman', Times, serif" },
+    });
+    expect(useProjectStore.getState().project.charts[0].style.fontFamily).toContain('Georgia');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Besar' }));
+    expect(useProjectStore.getState().project.charts[0].style.fontScale).toBe('lg');
+
+    const y1Key = useProjectStore.getState().project.charts[0].mapping.yColumnIds[0];
+    const seriesColorInput = screen.getByLabelText(
+      /Warna kustom Pendapatan/i,
+    ) as HTMLInputElement;
+    fireEvent.change(seriesColorInput, { target: { value: '#e11d48' } });
+    expect(useProjectStore.getState().project.charts[0].style.seriesColors?.[y1Key]).toBe(
+      '#e11d48',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Reset Warna/i }));
+    expect(useProjectStore.getState().project.charts[0].style.seriesColors).toBeUndefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Turun' }));
+    expect(useProjectStore.getState().project.charts[0].sortOrder).toBe('desc');
   });
 });

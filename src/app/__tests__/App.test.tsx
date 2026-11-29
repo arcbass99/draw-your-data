@@ -179,4 +179,46 @@ describe('Draw Your Data — Shell, Branding, Ergonomics & Empty State', () => {
     expect(window.location.pathname).toBe('/');
     expect(document.getElementById('imd-stage-canvas-frame')).not.toBeNull();
   });
+
+  it('supports visual toast notification, inline project rename, resizable split-pane, and unsupported drag-drop guard', async () => {
+    render(<App />);
+
+    // 1. Visual toast appears outside #imd-export-root and closes cleanly
+    act(() => {
+      useUiStore.getState().announceStatus('Notifikasi uji v0.2');
+    });
+    const toast = document.querySelector('[data-toast-notification="true"]');
+    expect(toast).not.toBeNull();
+    expect(toast?.textContent).toContain('Notifikasi uji v0.2');
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup notifikasi' }));
+    expect(document.querySelector('[data-toast-notification="true"]')).toBeNull();
+
+    // 2. Inline project rename in FloatingBar
+    fireEvent.click(screen.getByRole('button', { name: /Nama proyek: Proyek Tanpa Judul/i }));
+    const nameInput = screen.getByLabelText('Edit nama proyek') as HTMLInputElement;
+    fireEvent.change(nameInput, { target: { value: 'Riset Biologi UNESA' } });
+    fireEvent.keyDown(nameInput, { key: 'Enter' });
+    expect(useProjectStore.getState().project.meta.name).toBe('Riset Biologi UNESA');
+
+    // 3. Resizable split-pane keyboard adjust + clamp + double-click reset
+    const splitter = screen.getByRole('separator', {
+      name: /Ubah tinggi area grafik dan panel kontrol/i,
+    });
+    fireEvent.keyDown(splitter, { key: 'End' });
+    expect(useUiStore.getState().stageHeightPercent).toBe(75);
+    fireEvent.keyDown(splitter, { key: 'Home' });
+    expect(useUiStore.getState().stageHeightPercent).toBe(35);
+    fireEvent.doubleClick(splitter);
+    expect(useUiStore.getState().stageHeightPercent).toBe(58);
+
+    // 4. Unsupported file drop shows clear toast without crashing
+    const rootDiv = document.querySelector('.h-dvh')!;
+    const badFile = new File(['abc'], 'foto.png', { type: 'image/png' });
+    await act(async () => {
+      fireEvent.drop(rootDiv, {
+        dataTransfer: { files: [badFile], types: ['Files'] },
+      });
+    });
+    expect(useUiStore.getState().statusMessage).toContain('Format berkas tidak didukung');
+  });
 });

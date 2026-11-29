@@ -69,14 +69,19 @@ async function loadPdfInterTtfFonts(): Promise<PdfFontBundle> {
 }
 
 /**
- * Normalizes SVG font-family strings containing Inter to plain `'Inter'` so svg2pdf.js
- * matches the TTF font registered in jsPDF instead of falling back to Helvetica.
+ * Normalizes SVG font-family strings so svg2pdf.js matches registered Inter TTF
+ * or standard PDF serif/monospace faces ('times' / 'courier').
  */
-function normalizeSvgFontsForPdf(svg: SVGSVGElement): void {
+function normalizeSvgFontsForPdf(svg: SVGSVGElement, hasInterTtf: boolean): void {
   const nodes = [svg, ...Array.from(svg.querySelectorAll('[font-family], text, tspan, g'))];
   for (const el of nodes) {
     const attr = el.getAttribute('font-family');
-    if (attr && /inter/i.test(attr)) {
+    if (!attr) continue;
+    if (/mono|consolas|jetbrains|courier/i.test(attr)) {
+      el.setAttribute('font-family', 'courier');
+    } else if (/georgia|times|(?<!sans-)serif/i.test(attr)) {
+      el.setAttribute('font-family', 'times');
+    } else if (hasInterTtf && /inter/i.test(attr)) {
       el.setAttribute('font-family', 'Inter');
     }
   }
@@ -112,6 +117,7 @@ export async function exportPdfFile(
     compress: true,
   });
 
+  let hasInterTtf = false;
   if (
     pdfFonts.regular &&
     typeof pdf.addFileToVFS === 'function' &&
@@ -126,8 +132,9 @@ export async function exportPdfFile(
     if (typeof pdf.setFont === 'function') {
       pdf.setFont('Inter', 'normal');
     }
-    normalizeSvgFontsForPdf(svg);
+    hasInterTtf = true;
   }
+  normalizeSvgFontsForPdf(svg, hasInterTtf);
 
   await svg2pdf(svg, pdf, {
     x: 0,

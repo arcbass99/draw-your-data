@@ -1,4 +1,5 @@
-import type { ProjectSchema, ThemeTemplate } from '@/types/project';
+import Papa from 'papaparse';
+import type { Dataset, ProjectSchema, ThemeTemplate } from '@/types/project';
 import { slugifyFilename, triggerBlobDownload } from '@/export/fontEmbedder';
 
 export function validateProjectSchema(raw: unknown): ProjectSchema {
@@ -74,6 +75,25 @@ export function exportThemeTemplateFile(project: ProjectSchema): string {
   const json = JSON.stringify(template, null, 2);
   const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
   const filename = `${slugifyFilename(project.meta.name)}-theme.json`;
+  triggerBlobDownload(blob, filename);
+  return filename;
+}
+
+export function buildDatasetCsv(dataset: Dataset): string {
+  const fields = dataset.columns.map((col) => col.name);
+  const data = dataset.rows.map((row) =>
+    dataset.columns.map((col) => {
+      const val = row[col.id];
+      return val === null || val === undefined ? '' : val;
+    }),
+  );
+  return Papa.unparse({ fields, data });
+}
+
+export function exportDatasetToCsv(dataset: Dataset, projectName: string): string {
+  const csv = buildDatasetCsv(dataset);
+  const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+  const filename = `${slugifyFilename(projectName)}.csv`;
   triggerBlobDownload(blob, filename);
   return filename;
 }
