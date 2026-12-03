@@ -1,9 +1,10 @@
-import { ArrowUpRight, SquareDashed, Trash2, Type, X } from 'lucide-react';
+import { ArrowUpRight, Brackets, SquareDashed, Trash2, Type, X } from 'lucide-react';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
 import { useT } from '@/i18n/translations';
 
-const ANNOTATION_COLORS = ['#DC2626', '#2563EB', '#059669', '#D97706', '#0F172A'];
+const ANNOTATION_COLORS = ['#DC2626', '#2558F5', '#059669', '#D97706', '#0F172A', '#F8FAFC'];
+const SIGNIFICANCE_CHIPS = ['*', '**', '***', 'ns'] as const;
 
 function newAnnId(): string {
   return `ann_${Math.random().toString(36).slice(2, 8)}`;
@@ -40,11 +41,15 @@ export function AnnotationToolbar() {
       type: 'callout-arrow',
       from: { x: cx - 90, y: cy - 60 },
       to: { x: cx + 40, y: cy + 50 },
-      text: 'Catatan penting',
+      text: locale === 'en' ? 'Key note' : 'Catatan penting',
       color: '#DC2626',
     });
     setSelectedAnnotationId(id);
-    announceStatus('Panah callout ditambahkan. Seret langsung di kanvas untuk memindahkan.');
+    announceStatus(
+      locale === 'en'
+        ? 'Callout arrow added. Drag directly on the canvas to reposition.'
+        : 'Panah callout ditambahkan. Seret langsung di kanvas untuk memindahkan.',
+    );
   };
 
   const handleAddHighlight = () => {
@@ -56,11 +61,15 @@ export function AnnotationToolbar() {
       y: Math.round(canvasHeight * 0.28),
       width: 220,
       height: 150,
-      label: 'Area Sorotan',
-      color: '#2563EB',
+      label: locale === 'en' ? 'Highlight Area' : 'Area Sorotan',
+      color: '#2558F5',
     });
     setSelectedAnnotationId(id);
-    announceStatus('Kotak sorotan ditambahkan. Seret sudut kanan bawah untuk mengubah ukuran.');
+    announceStatus(
+      locale === 'en'
+        ? 'Highlight box added. Drag bottom-right corner to resize.'
+        : 'Kotak sorotan ditambahkan. Seret sudut kanan bawah untuk mengubah ukuran.',
+    );
   };
 
   const handleAddText = () => {
@@ -69,19 +78,48 @@ export function AnnotationToolbar() {
       id,
       type: 'text',
       position: { x: Math.round(canvasWidth * 0.4), y: Math.round(canvasHeight * 0.25) },
-      text: 'Teks anotasi',
+      text: locale === 'en' ? 'Annotation text' : 'Teks anotasi',
       fontSize: 20,
-      color: '#0F172A',
     });
     setSelectedAnnotationId(id);
-    announceStatus('Teks bebas ditambahkan ke kanvas');
+    announceStatus(
+      locale === 'en' ? 'Free text added to canvas' : 'Teks bebas ditambahkan ke kanvas',
+    );
   };
+
+  const handleAddBracket = () => {
+    const id = newAnnId();
+    addAnnotation({
+      id,
+      type: 'significance-bracket',
+      x1: Math.round(canvasWidth * 0.35),
+      x2: Math.round(canvasWidth * 0.65),
+      y: Math.round(canvasHeight * 0.22),
+      tickHeight: 16,
+      label: '***',
+    });
+    setSelectedAnnotationId(id);
+    announceStatus(
+      locale === 'en'
+        ? 'Significance bracket added. Drag endpoints to adjust span.'
+        : 'Bracket signifikansi ditambahkan. Seret titik ujung untuk mengatur lebar.',
+    );
+  };
+
+  const selectedLabelValue =
+    !selected
+      ? ''
+      : selected.type === 'highlight-box'
+        ? (selected.label ?? '')
+        : selected.type === 'significance-bracket'
+          ? selected.label
+          : selected.text;
 
   return (
     <div
       role="region"
       aria-label="Alat anotasi kanvas"
-      className="pointer-events-auto absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-xl border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)]/95 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur-xs"
+      className="imd-studio-pill pointer-events-auto absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-xl border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)]/95 px-2.5 py-1.5 text-xs backdrop-blur-md"
     >
       <button
         type="button"
@@ -110,24 +148,56 @@ export function AnnotationToolbar() {
         <span>{t.annText}</span>
       </button>
 
+      <button
+        type="button"
+        onClick={handleAddBracket}
+        className="inline-flex items-center gap-1 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 font-medium text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]"
+      >
+        <Brackets className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
+        <span>{t.annBracket}</span>
+      </button>
+
       {selected ? (
         <>
           <span className="imd-toolbar-separator" aria-hidden="true" />
           <input
             type="text"
             aria-label="Teks anotasi terpilih"
-            value={selected.type === 'highlight-box' ? (selected.label ?? '') : selected.text}
+            value={selectedLabelValue}
             onChange={(event) => {
               const val = event.target.value;
-              if (selected.type === 'highlight-box') {
+              if (selected.type === 'highlight-box' || selected.type === 'significance-bracket') {
                 updateAnnotation(selected.id, { label: val });
               } else {
                 updateAnnotation(selected.id, { text: val });
               }
             }}
             placeholder={t.annPlaceholder}
-            className="w-36 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs text-[var(--imd-text-primary)]"
+            className="w-32 rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-surface)] px-2 py-1 text-xs text-[var(--imd-text-primary)]"
           />
+
+          {selected.type === 'significance-bracket' ? (
+            <div className="flex items-center gap-1">
+              {SIGNIFICANCE_CHIPS.map((chip) => {
+                const active = selected.label === chip;
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => updateAnnotation(selected.id, { label: chip })}
+                    className={`rounded border px-1.5 py-0.5 font-mono text-[11px] font-bold ${
+                      active
+                        ? 'border-[var(--imd-accent)] bg-[var(--imd-bg-active)] text-[var(--imd-accent)]'
+                        : 'border-[var(--imd-border)] bg-[var(--imd-bg-surface)] text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
 
           <div className="flex items-center gap-1">
             {ANNOTATION_COLORS.map((hex) => (

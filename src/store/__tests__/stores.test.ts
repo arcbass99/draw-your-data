@@ -106,4 +106,55 @@ describe('Decoupled Stores (useProjectStore vs useUiStore) & Schema', () => {
       { col_x: 2, col_y1: 15 },
     ]);
   });
+
+  it('loads v0.4 Studio Templates atomically with 1-step Undo and supports sourceNote + legacy hydration', () => {
+    useProjectStore.getState().loadTemplatePreset('dark-pitch-slide');
+    let state = useProjectStore.getState();
+    expect(state.hasStarted).toBe(true);
+    expect(state.project.canvas.background.color).toBe('#0F172A');
+    expect(state.project.charts[0].style.highlightedCategory).toBe('Q4');
+    expect(state.project.charts[0].sourceNote).toBeTruthy();
+
+    // 1-step Undo returns cleanly to Empty State
+    useProjectStore.temporal.getState().undo();
+    expect(useProjectStore.getState().hasStarted).toBe(false);
+
+    // Lab ANOVA template enables replicate mode, error bars, and sample significance bracket
+    useProjectStore.getState().loadTemplatePreset('lab-anova');
+    state = useProjectStore.getState();
+    expect(state.project.dataset.options.replicateMode).toBe(true);
+    expect(state.project.charts[0].analysis.showErrorBars).toBe(true);
+    expect(
+      state.project.annotations.some((a) => a.type === 'significance-bracket'),
+    ).toBe(true);
+
+    // Social 4:5 portrait template switches canvas to 1080x1350 donut
+    useProjectStore.getState().loadTemplatePreset('social-portrait');
+    state = useProjectStore.getState();
+    expect(state.project.canvas.aspectRatio).toBe('4:5');
+    expect(state.project.canvas.width).toBe(1080);
+    expect(state.project.canvas.height).toBe(1350);
+    expect(state.project.charts[0].type).toBe('donut');
+
+    // updateChartMeta supports sourceNote
+    useProjectStore.getState().updateChartMeta(state.project.charts[0].id, {
+      sourceNote: 'Sumber: Lab Biologi UNESA',
+    });
+    expect(useProjectStore.getState().project.charts[0].sourceNote).toBe(
+      'Sumber: Lab Biologi UNESA',
+    );
+
+    // Legacy v0.1-v0.3 project lacking optional v0.4 fields loads cleanly
+    const legacy = structuredClone(useProjectStore.getState().project);
+    delete legacy.charts[0].sourceNote;
+    delete legacy.charts[0].style.highlightedCategory;
+    useProjectStore.getState().loadProject(legacy);
+    expect(useProjectStore.getState().project.charts[0].sourceNote).toBeUndefined();
+
+    // Academic Journal template fontFamily matches StyleTab Serif option verbatim
+    useProjectStore.getState().loadTemplatePreset('academic-journal');
+    expect(useProjectStore.getState().project.charts[0].style.fontFamily).toBe(
+      "Georgia, 'Times New Roman', Times, serif",
+    );
+  });
 });

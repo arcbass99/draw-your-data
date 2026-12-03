@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { isDarkHexColor, type ProjectSchema } from '@/types/project';
+import type { StudioTemplateId } from '@/presets/templates';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
 import { ChartRoot } from '@/engine/ChartRoot';
@@ -26,6 +27,7 @@ export function StageCanvas() {
   const project = useProjectStore((s) => s.project);
   const hasStarted = useProjectStore((s) => s.hasStarted);
   const loadSampleData = useProjectStore((s) => s.loadSampleData);
+  const loadTemplatePreset = useProjectStore((s) => s.loadTemplatePreset);
   const startFromScratch = useProjectStore((s) => s.startFromScratch);
   const loadProject = useProjectStore((s) => s.loadProject);
 
@@ -78,6 +80,12 @@ export function StageCanvas() {
     loadSampleData();
     setActiveChartId('chart_1');
     announceStatus('Data contoh ilmiah berhasil dimuat');
+  };
+
+  const handleLoadTemplate = (templateId: StudioTemplateId) => {
+    loadTemplatePreset(templateId);
+    setActiveChartId('chart_1');
+    announceStatus('Template studio berhasil dimuat');
   };
 
   const handleOpenPaste = () => {
@@ -141,7 +149,7 @@ export function StageCanvas() {
             aspectRatio: `${canvas.width} / ${canvas.height}`,
             backgroundColor: isSolidCanvas ? canvas.background.color : undefined,
           }}
-          className={`imd-canvas-surface relative overflow-hidden rounded-xl border border-[var(--imd-border)] shadow-lg ring-1 ring-black/5 ${
+          className={`imd-canvas-surface imd-canvas-elevated relative overflow-hidden rounded-2xl border border-[var(--imd-border)]/70 ${
             !isSolidCanvas ? 'imd-canvas-checkerboard' : ''
           }`}
         >
@@ -149,6 +157,7 @@ export function StageCanvas() {
             <EmptyState
               canvasBackground={canvas.background}
               onLoadSample={handleLoadSample}
+              onLoadTemplate={handleLoadTemplate}
               onOpenPaste={handleOpenPaste}
               onStartFromScratch={handleStartFromScratch}
               onResumeProject={handleResumeProject}

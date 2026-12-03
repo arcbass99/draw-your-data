@@ -15,39 +15,49 @@
  */
 
 :root {
-  /* Light tokens */
-  --imd-bg-stage-light: #f1f5f9;
+  /* Refined Precision Studio — Warm Porcelain Light Tokens */
+  --imd-bg-stage-light: #f4f5f7;
   --imd-bg-deck-light: #ffffff;
-  --imd-bg-surface-light: #f8fafc;
+  --imd-bg-surface-light: #f8f9fb;
   --imd-bg-elevated-light: #ffffff;
-  --imd-bg-hover-light: #e2e8f0;
-  --imd-bg-active-light: #dbeafe;
-  --imd-border-light: #cbd5e1;
-  --imd-border-subtle-light: #e2e8f0;
-  --imd-text-primary-light: #0f172a;
-  --imd-text-secondary-light: #475569;
-  --imd-text-muted-light: #64748b;
-  --imd-accent-light: #2563eb;
-  --imd-accent-hover-light: #1d4ed8;
+  --imd-bg-hover-light: #eef0f4;
+  --imd-bg-active-light: #eaf1ff;
+  --imd-border-light: #d5dae3;
+  --imd-border-subtle-light: #e7eaf0;
+  --imd-text-primary-light: #0d1117;
+  --imd-text-secondary-light: #4a5568;
+  --imd-text-muted-light: #6b7280;
+  --imd-accent-light: #2558f5;
+  --imd-accent-hover-light: #1d46d1;
   --imd-accent-text-light: #ffffff;
-  --imd-dot-light: #cbd5e1;
+  --imd-dot-light: #d2d8e3;
+  --imd-stage-glow-light: rgb(37 88 245 / 0.06);
+  --imd-canvas-shadow-light:
+    0 1px 2px rgb(13 17 23 / 0.05),
+    0 14px 36px -10px rgb(13 17 23 / 0.14),
+    0 0 0 1px rgb(13 17 23 / 0.06);
 
-  /* Dark tokens */
-  --imd-bg-stage-dark: #0b1120;
-  --imd-bg-deck-dark: #111827;
-  --imd-bg-surface-dark: #1e293b;
-  --imd-bg-elevated-dark: #172033;
-  --imd-bg-hover-dark: #334155;
-  --imd-bg-active-dark: #1e3a8a;
-  --imd-border-dark: #334155;
-  --imd-border-subtle-dark: #1f2937;
-  --imd-text-primary-dark: #f8fafc;
-  --imd-text-secondary-dark: #cbd5e1;
-  --imd-text-muted-dark: #94a3b8;
-  --imd-accent-dark: #60a5fa;
+  /* Refined Precision Studio — Deep Obsidian Dark Tokens */
+  --imd-bg-stage-dark: #090b10;
+  --imd-bg-deck-dark: #10131b;
+  --imd-bg-surface-dark: #161b26;
+  --imd-bg-elevated-dark: #131823;
+  --imd-bg-hover-dark: #232a3b;
+  --imd-bg-active-dark: #1a2c54;
+  --imd-border-dark: #283044;
+  --imd-border-subtle-dark: #1d2332;
+  --imd-text-primary-dark: #f5f7fb;
+  --imd-text-secondary-dark: #b9c2d3;
+  --imd-text-muted-dark: #7d889e;
+  --imd-accent-dark: #5b9bff;
   --imd-accent-hover-dark: #3b82f6;
-  --imd-accent-text-dark: #0b1120;
-  --imd-dot-dark: #263449;
+  --imd-accent-text-dark: #090b10;
+  --imd-dot-dark: #1f2636;
+  --imd-stage-glow-dark: rgb(91 155 255 / 0.11);
+  --imd-canvas-shadow-dark:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 18px 44px -10px rgb(0 0 0 / 0.65),
+    0 0 0 1px rgb(255 255 255 / 0.08);
 
   /* Fallback default values (light) */
   --imd-bg-stage: var(--imd-bg-stage-light);
@@ -65,6 +75,8 @@
   --imd-accent-hover: var(--imd-accent-hover-light);
   --imd-accent-text: var(--imd-accent-text-light);
   --imd-dot: var(--imd-dot-light);
+  --imd-stage-glow: var(--imd-stage-glow-light);
+  --imd-canvas-shadow: var(--imd-canvas-shadow-light);
 
   @media (prefers-color-scheme: dark) {
     --imd-bg-stage: var(--imd-bg-stage-dark);
@@ -82,6 +94,8 @@
     --imd-accent-hover: var(--imd-accent-hover-dark);
     --imd-accent-text: var(--imd-accent-text-dark);
     --imd-dot: var(--imd-dot-dark);
+    --imd-stage-glow: var(--imd-stage-glow-dark);
+    --imd-canvas-shadow: var(--imd-canvas-shadow-dark);
   }
 
   /* Modern light-dark() driven dynamically by color-scheme */
@@ -101,6 +115,7 @@
     --imd-accent-hover: light-dark(var(--imd-accent-hover-light), var(--imd-accent-hover-dark));
     --imd-accent-text: light-dark(var(--imd-accent-text-light), var(--imd-accent-text-dark));
     --imd-dot: light-dark(var(--imd-dot-light), var(--imd-dot-dark));
+    --imd-stage-glow: light-dark(var(--imd-stage-glow-light), var(--imd-stage-glow-dark));
   }
 
   /* Base MUST stay `light dark` so OS preference works even without JS */
@@ -145,6 +160,8 @@
   --imd-accent-hover: var(--imd-accent-hover-light);
   --imd-accent-text: var(--imd-accent-text-light);
   --imd-dot: var(--imd-dot-light);
+  --imd-stage-glow: var(--imd-stage-glow-light);
+  --imd-canvas-shadow: var(--imd-canvas-shadow-light);
 }
 
 :root[data-app-theme="dark"] {
@@ -163,6 +180,8 @@
   --imd-accent-hover: var(--imd-accent-hover-dark);
   --imd-accent-text: var(--imd-accent-text-dark);
   --imd-dot: var(--imd-dot-dark);
+  --imd-stage-glow: var(--imd-stage-glow-dark);
+  --imd-canvas-shadow: var(--imd-canvas-shadow-dark);
 }
 
 html,
@@ -176,11 +195,29 @@ body,
   color: var(--imd-text-primary);
 }
 
-/* Subtle architectural dot-grid for The Stage */
+/* Refined ambient spotlight + architectural dot-grid for The Stage */
 .imd-stage-grid {
   background-color: var(--imd-bg-stage);
-  background-image: radial-gradient(circle, var(--imd-dot) 1.15px, transparent 1.15px);
-  background-size: 20px 20px;
+  background-image:
+    radial-gradient(ellipse 72% 58% at 50% 0%, var(--imd-stage-glow), transparent 72%),
+    radial-gradient(circle, var(--imd-dot) 1.05px, transparent 1.05px);
+  background-size:
+    100% 100%,
+    20px 20px;
+}
+
+.imd-canvas-elevated {
+  box-shadow: var(--imd-canvas-shadow);
+}
+
+.imd-studio-pill {
+  box-shadow:
+    0 1px 2px rgb(13 17 23 / 0.05),
+    0 6px 18px -6px rgb(13 17 23 / 0.1);
+}
+
+.imd-tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /*
@@ -283,29 +320,32 @@ select:focus-visible,
   }
 }
 
-/* Tabs ARIA-driven underline (forced-colors safe, zero layout shift) */
+/* Tabs ARIA-driven refined pill + subtle bottom indicator */
 .imd-tab-btn {
   position: relative;
-  min-block-size: 2.5rem;
+  min-block-size: 2.35rem;
+  border-radius: 0.5rem;
   color: var(--imd-text-secondary);
 }
 
 @media (hover: hover) {
   .imd-tab-btn:hover {
     color: var(--imd-text-primary);
-    background-color: var(--imd-bg-surface);
+    background-color: var(--imd-bg-hover);
   }
 }
 
 .imd-tab-btn[aria-selected="true"] {
   color: var(--imd-accent);
+  background-color: var(--imd-bg-active);
 }
 
 .imd-tab-btn[aria-selected="true"]::after {
   content: '';
   position: absolute;
-  inset: auto 0 0;
-  border-block-end: 3px solid var(--imd-accent);
+  inset: auto 0.5rem 0.125rem;
+  border-block-end: 2px solid var(--imd-accent);
+  border-radius: 999px;
 }
 
 /* Prevent hidden="until-found" (content-visibility: hidden) stacked panels from occluding pointer events */

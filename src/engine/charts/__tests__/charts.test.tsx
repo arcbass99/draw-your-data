@@ -118,4 +118,52 @@ describe('Milestone 3 — Modular D3 Bar/Line Renderers & Interactive Smart Axis
     useProjectStore.getState().updateChartStyle(chart.id, { palette: 'okabe-ito' });
     expect(useProjectStore.getState().project.charts[0].style.seriesColors).toBeUndefined();
   });
+
+  it('renders scientific sourceNote inside #imd-export-root and applies Category Focus Highlight safely', () => {
+    render(<App />);
+    act(() => {
+      useProjectStore.getState().loadSampleData('quarterly-revenue-presentation');
+      const chartId = useProjectStore.getState().project.charts[0].id;
+      useProjectStore.getState().updateChartMeta(chartId, {
+        sourceNote: 'Sumber: Uji CO_{2} 2026',
+      });
+      useProjectStore.getState().updateChartStyle(chartId, {
+        highlightedCategory: 'Q4',
+      });
+    });
+
+    const svg = document.getElementById('imd-export-root')!;
+    const sourceEl = svg.querySelector('[data-chart-source="true"]');
+    expect(sourceEl).not.toBeNull();
+    const sourceTspans = Array.from(sourceEl?.querySelectorAll('tspan') ?? []).map(
+      (el) => el.textContent,
+    );
+    expect(sourceTspans).toContain('2');
+
+    // Q4 bars focused, Q1-Q3 bars dimmed
+    const focused = svg.querySelectorAll('[data-highlight-state="focused"]');
+    const dimmed = svg.querySelectorAll('[data-highlight-state="dimmed"]');
+    expect(focused.length).toBeGreaterThan(0);
+    expect(dimmed.length).toBeGreaterThan(0);
+
+    // Non-matching stale category must NOT dim the entire chart
+    act(() => {
+      const chartId = useProjectStore.getState().project.charts[0].id;
+      useProjectStore.getState().updateChartStyle(chartId, {
+        highlightedCategory: 'KategoriHilang',
+      });
+    });
+    expect(svg.querySelectorAll('[data-highlight-state="dimmed"]').length).toBe(0);
+
+    // Donut highlight works cleanly too
+    act(() => {
+      const chartId = useProjectStore.getState().project.charts[0].id;
+      useProjectStore.getState().setChartType(chartId, 'donut');
+      useProjectStore.getState().updateChartStyle(chartId, {
+        highlightedCategory: 'Q4',
+      });
+    });
+    expect(svg.querySelectorAll('[data-highlight-state="focused"]').length).toBe(1);
+    expect(svg.querySelectorAll('[data-highlight-state="dimmed"]').length).toBe(3);
+  });
 });

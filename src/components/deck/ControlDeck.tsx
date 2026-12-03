@@ -115,7 +115,7 @@ export function ControlDeck() {
       className="flex h-full min-h-0 flex-col border-t border-[var(--imd-border)] bg-[var(--imd-bg-deck)]"
     >
       {/* Top Tab Strip — single row, never wraps */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--imd-border-subtle)] px-2 sm:px-4">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--imd-border-subtle)] bg-[var(--imd-bg-deck)] px-2 py-1 sm:px-4">
         <div
           role="tablist"
           {...({ focusgroup: 'tablist nomemory' } as Record<string, string>)}

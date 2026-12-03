@@ -155,4 +155,37 @@ describe('Milestone 6 — Persistence, Theme Templates, URL Hash Sharing & Annot
     }) as HTMLAnchorElement;
     expect(shareSupportLink.href).toBe('https://trakteer.id/nafisalfa');
   }, 15000);
+
+  it('renders SignificanceBracketAnnotation with normalized inverted endpoints and strips handles on export', async () => {
+    render(<App />);
+    act(() => {
+      useProjectStore.getState().loadSampleData('plant-growth-academic');
+      useProjectStore.getState().addAnnotation({
+        id: 'ann_sig_inv',
+        type: 'significance-bracket',
+        x1: 900,
+        x2: 500,
+        y: 200,
+        tickHeight: 16,
+        label: '***',
+        color: '#0F172A',
+      });
+      useUiStore.getState().setAnnotationMode(true);
+      useUiStore.getState().setSelectedAnnotationId('ann_sig_inv');
+    });
+
+    const svg = document.getElementById('imd-export-root') as unknown as SVGSVGElement;
+    const bracketGroup = svg.querySelector('[data-annotation-type="significance-bracket"]');
+    expect(bracketGroup).not.toBeNull();
+    const pathD = bracketGroup?.querySelector('path[data-bracket-path="true"]')?.getAttribute('d');
+    expect(pathD).toBe('M 500 216 L 500 200 L 900 200 L 900 216');
+    expect(bracketGroup?.textContent).toContain('***');
+    expect(bracketGroup?.querySelectorAll('[data-editor-only="true"]').length).toBe(2);
+
+    const exported = await prepareSvgForExport(svg, 'match-canvas', false);
+    expect(exported.svg.querySelector('[data-editor-only="true"]')).toBeNull();
+    expect(
+      exported.svg.querySelector('[data-annotation-type="significance-bracket"]'),
+    ).not.toBeNull();
+  });
 });

@@ -65,6 +65,26 @@ export function StyleTab() {
       activeChart.type === 'combo');
   const isCircular =
     activeChart && (activeChart.type === 'pie' || activeChart.type === 'donut');
+  const supportsCategoryHighlight = Boolean(isBarLike || isCircular);
+  const highlightCategories: string[] = (() => {
+    if (!activeChart || !supportsCategoryHighlight) return [];
+    const xColId = activeChart.mapping.xColumnId;
+    if (!xColId) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    dataset.rows.forEach((row, idx) => {
+      const raw = row[xColId];
+      const label =
+        raw !== null && raw !== undefined && String(raw).trim() !== ''
+          ? String(raw).trim()
+          : `#${idx + 1}`;
+      if (!seen.has(label)) {
+        seen.add(label);
+        out.push(label);
+      }
+    });
+    return out;
+  })();
 
   const activePaletteColors =
     COLOR_PALETTES[activeChart?.style.palette ?? 'modern-vivid']?.colors ?? ['#2563EB'];
@@ -412,6 +432,20 @@ export function StyleTab() {
               </label>
             </div>
 
+            <label className="flex flex-col gap-0.5 text-[11px] text-[var(--imd-text-secondary)]">
+              <span>{t.sourceNoteLabel}</span>
+              <input
+                type="text"
+                aria-label="Sumber atau catatan grafik"
+                placeholder={t.sourceNotePlaceholder}
+                value={activeChart.sourceNote ?? ''}
+                onChange={(event) =>
+                  updateChartMeta(activeChart.id, { sourceNote: event.target.value })
+                }
+                className="rounded-md border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-2 py-1 text-xs text-[var(--imd-text-primary)]"
+              />
+            </label>
+
             {/* Publication Font Family & Text Scale */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <label className="inline-flex items-center gap-1 text-[var(--imd-text-secondary)]">
@@ -641,35 +675,64 @@ export function StyleTab() {
               </label>
             </div>
 
-            {/* Non-Destructive Chart Display Sort Order */}
+            {/* Non-Destructive Chart Display Sort Order & Category Focus Highlight */}
             {activeChart.type !== 'box-plot' ? (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--imd-border-subtle)] pt-1.5 text-[11px]">
-                <span className="text-[var(--imd-text-secondary)]">{t.sortOrderLabel}</span>
-                <div className="flex items-center gap-1">
-                  {SORT_OPTIONS.map(({ value }) => {
-                    const label =
-                      value === 'asc' ? t.sortAsc : value === 'desc' ? t.sortDesc : t.sortNone;
-                    const active = (activeChart.sortOrder ?? 'none') === value;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => {
-                          setChartSortOrder(activeChart.id, value);
-                          announceStatus(`Urutan grafik diatur ke ${label}`);
-                        }}
-                        className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
-                          active
-                            ? 'border-[var(--imd-accent)] bg-[var(--imd-bg-active)] text-[var(--imd-accent)]'
-                            : 'border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[var(--imd-text-secondary)]">{t.sortOrderLabel}</span>
+                  <div className="flex items-center gap-1">
+                    {SORT_OPTIONS.map(({ value }) => {
+                      const label =
+                        value === 'asc' ? t.sortAsc : value === 'desc' ? t.sortDesc : t.sortNone;
+                      const active = (activeChart.sortOrder ?? 'none') === value;
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            setChartSortOrder(activeChart.id, value);
+                            announceStatus(`Urutan grafik diatur ke ${label}`);
+                          }}
+                          className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
+                            active
+                              ? 'border-[var(--imd-accent)] bg-[var(--imd-bg-active)] text-[var(--imd-accent)]'
+                              : 'border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] text-[var(--imd-text-primary)] hover:bg-[var(--imd-bg-hover)]'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+
+                {supportsCategoryHighlight && highlightCategories.length > 0 ? (
+                  <label className="inline-flex items-center gap-1 text-[var(--imd-text-secondary)]">
+                    <span>{t.highlightCategoryLabel}</span>
+                    <select
+                      aria-label="Sorotan fokus kategori"
+                      value={activeChart.style.highlightedCategory ?? ''}
+                      onChange={(event) => {
+                        const val = event.target.value || null;
+                        updateChartStyle(activeChart.id, { highlightedCategory: val });
+                        announceStatus(
+                          val
+                            ? `Sorotan fokus diatur ke ${val}`
+                            : 'Sorotan kategori dikembalikan normal',
+                        );
+                      }}
+                      className="max-w-[120px] truncate rounded border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)] px-1.5 py-0.5 text-xs text-[var(--imd-text-primary)]"
+                    >
+                      <option value="">{t.highlightAllOption}</option>
+                      {highlightCategories.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
               </div>
             ) : null}
           </>

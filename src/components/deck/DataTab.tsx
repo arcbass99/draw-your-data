@@ -799,7 +799,7 @@ export function DataTab({ expanded = false }: DataTabProps) {
                             commitCellDraft(text);
                           }
                         }}
-                        className="w-full whitespace-nowrap bg-transparent px-2.5 py-1.5 font-mono text-xs text-[var(--imd-text-primary)] focus:bg-[var(--imd-bg-elevated)]"
+                        className="imd-tabular-nums w-full whitespace-nowrap bg-transparent px-2.5 py-1.5 font-mono text-xs text-[var(--imd-text-primary)] focus:bg-[var(--imd-bg-elevated)]"
                       />
                     </td>
                   );

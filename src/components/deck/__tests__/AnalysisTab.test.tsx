@@ -121,4 +121,38 @@ describe('Milestone 5 — Analytics Controls, Overlays & Developer Credit Stamp'
     fireEvent.change(screen.getByLabelText('Posisi legenda'), { target: { value: 'none' } });
     expect(svg.querySelector('[data-chart-legend]')).toBeNull();
   });
+
+  it('displays Quick Statistical Test (One-Way ANOVA p < 0.001) and places Significance Bracket via 1-click button and AnnotationToolbar chips', () => {
+    render(<App />);
+    act(() => {
+      useProjectStore.getState().loadSampleData('replicate-drug-response');
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Analisis' }));
+    const statsCard = document.querySelector('[data-quick-inference="true"]');
+    expect(statsCard).not.toBeNull();
+    expect(statsCard?.textContent).toContain('One-Way ANOVA');
+    expect(statsCard?.textContent).toContain('< 0.001');
+    expect(statsCard?.textContent).toContain('***');
+
+    // 1-click "+ Bracket" drops a significance-bracket annotation onto canvas & opens AnnotationToolbar
+    // Switch canvas to dark first to prove bracket inherits high-contrast light ink (#F8FAFC)
+    act(() => {
+      useProjectStore.getState().setCanvasBackground({ type: 'solid', color: '#0F172A' });
+    });
+    fireEvent.click(screen.getByRole('button', { name: /\+ Bracket/i }));
+    const svg = document.getElementById('imd-export-root')!;
+    const bracket = svg.querySelector('[data-annotation-type="significance-bracket"]');
+    expect(bracket).not.toBeNull();
+    expect(bracket?.textContent).toContain('***');
+    expect(bracket?.querySelector('path[data-bracket-path="true"]')?.getAttribute('stroke')).toBe(
+      '#F8FAFC',
+    );
+
+    // Quick preset chips in AnnotationToolbar update label cleanly
+    fireEvent.click(screen.getByRole('button', { name: 'ns' }));
+    expect(
+      svg.querySelector('[data-annotation-type="significance-bracket"]')?.textContent,
+    ).toContain('ns');
+  });
 });

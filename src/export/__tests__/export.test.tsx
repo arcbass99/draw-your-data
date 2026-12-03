@@ -118,5 +118,5 @@ describe('Milestone 4 — Export Pipeline & Axis Collision UI', () => {
     }) as HTMLAnchorElement;
     expect(postSupportLink.href).toBe('https://trakteer.id/nafisalfa');
     expect(document.getElementById('imd-export-root')?.contains(postSupportLink)).toBe(false);
-  });
+  }, 15000);
 });

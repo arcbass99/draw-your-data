@@ -140,5 +140,23 @@ describe('Milestone 2 — DataTab Keyboard Grid, Unit Stripper, Transpose & Miss
 
     fireEvent.click(screen.getByRole('button', { name: 'Turun' }));
     expect(useProjectStore.getState().project.charts[0].sortOrder).toBe('desc');
+
+    // v0.4 StyleTab controls: Source / Footer Caption & Category Focus Highlight
+    fireEvent.change(screen.getByLabelText('Sumber atau catatan grafik'), {
+      target: { value: 'Sumber: Uji Lab 2026' },
+    });
+    expect(
+      document.getElementById('imd-export-root')?.querySelector('[data-chart-source="true"]')
+        ?.textContent,
+    ).toContain('Sumber: Uji Lab 2026');
+
+    fireEvent.change(screen.getByLabelText('Sorotan fokus kategori'), {
+      target: { value: 'Q4' },
+    });
+    expect(useProjectStore.getState().project.charts[0].style.highlightedCategory).toBe('Q4');
+    expect(
+      document.getElementById('imd-export-root')?.querySelectorAll('[data-highlight-state="focused"]')
+        .length,
+    ).toBeGreaterThan(0);
   });
 });

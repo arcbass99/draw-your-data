@@ -73,10 +73,21 @@ const FAQ_ITEMS: Record<AppLocale, FaqItem[]> = {
 const RELEASES: Record<AppLocale, ReleaseEntry[]> = {
   id: [
     {
-      version: 'v0.3',
-      title: 'Dukungan Bahasa Indonesia / Inggris & Preset Kanvas Publikasi',
+      version: 'v0.4',
+      title: 'Refined Precision Studio, Galeri Template & Uji Statistik Cepat',
       badge: 'Versi terbaru',
       isLatest: true,
+      highlights: [
+        'Pembaruan antarmuka bergaya Refined Precision Studio dengan palet warm porcelain (Light) dan deep obsidian (Dark), pencahayaan stage halus, bayangan kanvas berlapis, kapsul FloatingBar yang lebih lega, dan angka tabular presisi.',
+        'Galeri Template Studio 1-klik di Empty State lengkap dengan pratinjau SVG mini (Jurnal Ilmiah, Slide Pitch Gelap, Sosmed 4:5, dan Riset Lab ANOVA).',
+        'Fitur storytelling presentasi dan publikasi: footer Sumber / Catatan grafik (mendukung notasi CO_{2} dan m^{2}) serta Sorotan Fokus 1 Kategori pada Bar, Pie, Donut, dan Combo.',
+        'Senjata riset ilmiah 100% client-side: Bracket Signifikansi (*, **, ***, ns) interaktif di kanvas dengan handle geser kiri-kanan, serta Uji Statistik Cepat (One-Way ANOVA, Welch t-test, dan Korelasi Pearson lengkap dengan p-value dan tombol + Bracket).',
+      ],
+    },
+    {
+      version: 'v0.3',
+      title: 'Dukungan Bahasa Indonesia / Inggris & Preset Kanvas Publikasi',
+      badge: 'Rilis sebelumnya',
       highlights: [
         'Tombol ganti bahasa antarmuka Indonesia / Inggris (ID / EN) di header Studio dan halaman informasi, tersimpan lokal di browser tanpa mengubah data tabel atau judul grafik pengguna.',
         'Preset ukuran kanvas baru untuk kebutuhan media sosial dan publikasi ilmiah: Portrait 4:5 (1080×1350), Story / Reels 9:16 (1080×1920), Jurnal 1-Kolom (1050×780, ~89mm), dan Jurnal 2-Kolom (2100×1050, ~178mm), di samping 16:9, 4:3, dan 1:1.',
@@ -109,10 +120,21 @@ const RELEASES: Record<AppLocale, ReleaseEntry[]> = {
   ],
   en: [
     {
-      version: 'v0.3',
-      title: 'Bilingual Indonesian / English UI & Publication Canvas Presets',
+      version: 'v0.4',
+      title: 'Refined Precision Studio, Template Gallery & Quick Statistical Tests',
       badge: 'Latest release',
       isLatest: true,
+      highlights: [
+        'Refined Precision Studio visual refresh featuring warm porcelain (Light) and deep obsidian (Dark) surfaces, subtle ambient stage spotlight, layered canvas shadows, frosted FloatingBar capsules, and crisp tabular numerals.',
+        '1-click Studio Template Gallery inside the Empty State with mini SVG previews (Academic Journal, Dark Pitch Slide, Social 4:5, and Lab Replicates ANOVA).',
+        'Presentation and publication storytelling tools: chart Source / Footer captions (with CO_{2} and m^{2} scientific notation) and 1-category Focus Highlighting for Bar, Pie, Donut, and Combo charts.',
+        '100% client-side research statistics: interactive Significance Brackets (*, **, ***, ns) with draggable endpoint handles, plus Quick Statistical Tests (One-Way ANOVA, Welch t-test, and Pearson Correlation with exact two-tailed p-values and 1-click + Bracket placement).',
+      ],
+    },
+    {
+      version: 'v0.3',
+      title: 'Bilingual Indonesian / English UI & Publication Canvas Presets',
+      badge: 'Previous release',
       highlights: [
         'Instant Indonesian / English (ID / EN) interface language switcher in the Studio header and info pages, persisted locally without modifying user datasets or chart titles.',
         'New publication and social media canvas size presets: Portrait 4:5 (1080×1350), Story / Reels 9:16 (1080×1920), Journal 1-Col (1050×780, ~89mm), and Journal 2-Col (2100×1050, ~178mm), alongside 16:9, 4:3, and 1:1.',

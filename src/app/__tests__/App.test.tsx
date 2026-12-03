@@ -273,6 +273,7 @@ describe('Draw Your Data - Shell, Branding, Ergonomics & Empty State', () => {
     expect(
       await screen.findByRole('heading', { name: /About Draw Your Data/i }, { timeout: 5000 }),
     ).toBeTruthy();
+    expect(screen.getByText('v0.4')).toBeTruthy();
     expect(screen.getByText('v0.3')).toBeTruthy();
     expect(screen.getByText('v0.2')).toBeTruthy();
     expect(screen.getByText('v0.1')).toBeTruthy();
@@ -321,5 +322,18 @@ describe('Draw Your Data - Shell, Branding, Ergonomics & Empty State', () => {
     expect(useProjectStore.getState().project.canvas.width).toBe(2100);
     expect(useProjectStore.getState().project.canvas.height).toBe(1050);
     expect(document.getElementById('imd-export-root')?.getAttribute('viewBox')).toBe('0 0 2100 1050');
+  });
+
+  it('loads visual Studio Templates in 1 click from Empty State including Lab ANOVA bracket', () => {
+    render(<App />);
+    const canvasFrame = document.getElementById('imd-stage-canvas-frame')!;
+    const anovaCard = within(canvasFrame).getByRole('button', { name: /Lab ANOVA/i });
+    fireEvent.click(anovaCard);
+
+    const svg = document.getElementById('imd-export-root');
+    expect(svg).not.toBeNull();
+    expect(svg?.querySelector('[data-annotation-type="significance-bracket"]')).not.toBeNull();
+    expect(svg?.querySelector('[data-chart-source="true"]')).not.toBeNull();
+    expect(useProjectStore.getState().project.dataset.options.replicateMode).toBe(true);
   });
 });

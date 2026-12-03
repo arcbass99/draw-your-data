@@ -1,4 +1,4 @@
-const CACHE_NAME = 'draw-your-data-v3';
+const CACHE_NAME = 'draw-your-data-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

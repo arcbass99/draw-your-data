@@ -78,6 +78,9 @@ export function PieDonutChart({
   const fs = getFontScaleMultiplier(chart.style.fontScale);
   const sliceColor = (label: string, idx: number) =>
     chart.style.seriesColors?.[label] ?? palette[idx % palette.length];
+  const rawHighlight = chart.style.highlightedCategory?.trim() || null;
+  const activeHighlight =
+    rawHighlight && items.some((it) => it.label === rawHighlight) ? rawHighlight : null;
 
   const legendSeries = items.map((item, idx) => ({
     id: `slice-${idx}`,
@@ -108,13 +111,25 @@ export function PieDonutChart({
           const [lx, ly] = arcGen.centroid(arcInput);
           const pct = ((slice.data.value / total) * 100).toFixed(chart.style.dataLabels.decimals);
           const valStr = slice.data.value.toFixed(chart.style.dataLabels.decimals);
+          const isFocused = activeHighlight ? slice.data.label === activeHighlight : false;
+          const hlState = activeHighlight ? (isFocused ? 'focused' : 'dimmed') : undefined;
+          const sliceOpacity = activeHighlight ? (isFocused ? 1 : 0.25) : 1;
+          const midAngle = (slice.startAngle + slice.endAngle) / 2 - Math.PI / 2;
+          const popOffset = isFocused ? 6 : 0;
+          const tx = popOffset ? Math.cos(midAngle) * popOffset : 0;
+          const ty = popOffset ? Math.sin(midAngle) * popOffset : 0;
 
           return (
-            <g key={`${slice.data.label}-${idx}`}>
+            <g
+              key={`${slice.data.label}-${idx}`}
+              transform={popOffset ? `translate(${tx.toFixed(1)}, ${ty.toFixed(1)})` : undefined}
+            >
               <path
+                data-highlight-state={hlState}
                 data-tooltip={`${slice.data.label}: ${valStr} (${pct}%)`}
                 d={d ?? undefined}
                 fill={sliceColor(slice.data.label, idx)}
+                fillOpacity={sliceOpacity}
                 stroke={ink.markerStroke}
                 strokeWidth={2}
               />
@@ -124,6 +139,7 @@ export function PieDonutChart({
                   y={ly + 4}
                   textAnchor="middle"
                   fill="#FFFFFF"
+                  fillOpacity={activeHighlight ? (isFocused ? 1 : 0.5) : 1}
                   fontSize={Math.round(12 * fs * 10) / 10}
                   fontWeight={700}
                 >

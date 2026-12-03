@@ -108,6 +108,10 @@ function ChartSlot({
     chart.type === 'stacked-bar';
   const isLineOrArea = chart.type === 'line' || chart.type === 'area';
   const isCircular = chart.type === 'pie' || chart.type === 'donut';
+  const sourceNote = chart.sourceNote?.trim() ?? '';
+  const chartBounds: SlotBounds = sourceNote
+    ? { ...bounds, height: Math.max(100, bounds.height - 22) }
+    : bounds;
 
   return (
     <g
@@ -183,7 +187,7 @@ function ChartSlot({
         <BarChart
           chart={chart}
           dataset={activeDataset}
-          bounds={bounds}
+          bounds={chartBounds}
           palette={palette}
           ink={ink}
           isMultiChart={isMultiChart}
@@ -192,7 +196,7 @@ function ChartSlot({
         <LineAreaChart
           chart={chart}
           dataset={activeDataset}
-          bounds={bounds}
+          bounds={chartBounds}
           palette={palette}
           ink={ink}
           isMultiChart={isMultiChart}
@@ -201,7 +205,7 @@ function ChartSlot({
         <PieDonutChart
           chart={chart}
           dataset={activeDataset}
-          bounds={bounds}
+          bounds={chartBounds}
           palette={palette}
           ink={ink}
           isMultiChart={isMultiChart}
@@ -210,7 +214,7 @@ function ChartSlot({
         <BoxPlotChart
           chart={chart}
           dataset={activeDataset}
-          bounds={bounds}
+          bounds={chartBounds}
           palette={palette}
           ink={ink}
           isMultiChart={isMultiChart}
@@ -219,7 +223,7 @@ function ChartSlot({
         <ComboChart
           chart={chart}
           dataset={activeDataset}
-          bounds={bounds}
+          bounds={chartBounds}
           palette={palette}
           ink={ink}
           isMultiChart={isMultiChart}
@@ -228,12 +232,26 @@ function ChartSlot({
         <ScatterChart
           chart={chart}
           dataset={activeDataset}
-          bounds={bounds}
+          bounds={chartBounds}
           palette={palette}
           ink={ink}
           isMultiChart={isMultiChart}
         />
       )}
+
+      {sourceNote ? (
+        <text
+          data-chart-source="true"
+          x={bounds.x + 8}
+          y={bounds.y + bounds.height - 4}
+          fill={ink.muted}
+          fontSize={Math.round(11.5 * fontScale * 10) / 10}
+          fontStyle="italic"
+          fontFamily={chart.style.fontFamily}
+        >
+          {renderRichSvgText(sourceNote)}
+        </text>
+      ) : null}
     </g>
   );
 }

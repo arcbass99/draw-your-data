@@ -246,7 +246,7 @@ export function FloatingBar() {
     <div className="pointer-events-none relative z-30 flex w-full shrink-0 flex-wrap items-center justify-between gap-2 px-3 pt-2 sm:px-4">
       {/* Compact Brand (toggles 2 small equal pill-cards underneath) + Developer Credit ("by Nafis") */}
       <div ref={brandMenuRef} className="pointer-events-auto relative shrink-0">
-        <div className="flex items-center gap-1.5 rounded-lg border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)]/95 px-2 py-1 shadow-xs backdrop-blur-xs">
+        <div className="imd-studio-pill flex items-center gap-1.5 rounded-xl border border-[var(--imd-border)]/80 bg-[var(--imd-bg-elevated)]/90 px-2.5 py-1 backdrop-blur-md">
           <button
             type="button"
             onClick={() => setBrandMenuOpen((prev) => !prev)}
@@ -343,7 +343,7 @@ export function FloatingBar() {
         {...({ focusgroup: 'toolbar wrap' } as Record<string, string>)}
         aria-label="Aksi kanvas dan ruang kerja"
         aria-controls="imd-stage-canvas-frame"
-        className="pointer-events-auto flex max-w-full flex-wrap items-center gap-0.5 rounded-lg border border-[var(--imd-border)] bg-[var(--imd-bg-elevated)]/95 px-1.5 py-0.5 shadow-xs backdrop-blur-xs"
+        className="imd-studio-pill pointer-events-auto flex max-w-full flex-wrap items-center gap-0.5 rounded-xl border border-[var(--imd-border)]/80 bg-[var(--imd-bg-elevated)]/90 px-1.5 py-0.5 backdrop-blur-md"
       >
         {/* History group */}
         <div role="group" aria-label="Riwayat perubahan" className="flex items-center gap-0.5">

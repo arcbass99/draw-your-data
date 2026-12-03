@@ -106,6 +106,10 @@ export interface Translations {
   typographyHeading: string;
   chartTitleLabel: string;
   chartSubtitleLabel: string;
+  sourceNoteLabel: string;
+  sourceNotePlaceholder: string;
+  highlightCategoryLabel: string;
+  highlightAllOption: string;
   fontLabel: string;
   textScaleLabel: string;
   scaleSmall: string;
@@ -153,11 +157,15 @@ export interface Translations {
   refDashedLabel: string;
   addRefLineBtn: string;
   noRefLinesHint: string;
+  quickStatsHeading: string;
+  quickStatsHint: string;
+  addBracketBtn: string;
 
   // AnnotationToolbar
   annArrow: string;
   annBox: string;
   annText: string;
+  annBracket: string;
   annPlaceholder: string;
 
   // Modals
@@ -269,7 +277,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     sampleCardTitle: 'Data Contoh',
     sampleCardSub: 'Dataset siap pakai',
     pasteCardTitle: 'Paste Data',
-    pasteCardSub: 'Excel / Sheets / CSV',
+    pasteCardSub: 'Excel / CSV',
     scratchCardTitle: 'Mulai dari Nol',
     scratchCardSub: 'Tabel kosong X & Y',
     resumeRecent: 'Lanjutkan terakhir:',
@@ -331,6 +339,10 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     typographyHeading: 'Tipografi, Label & Anti-Tumpuk',
     chartTitleLabel: 'Judul (CO_{2}, m^{2})',
     chartSubtitleLabel: 'Subjudul',
+    sourceNoteLabel: 'Sumber / Catatan',
+    sourceNotePlaceholder: 'Sumber: Data Lab 2026',
+    highlightCategoryLabel: 'Sorotan:',
+    highlightAllOption: 'Semua (Normal)',
     fontLabel: 'Font',
     textScaleLabel: 'Teks:',
     scaleSmall: 'Kecil',
@@ -377,10 +389,14 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     refDashedLabel: 'Garis Putus-putus',
     addRefLineBtn: 'Tambah Garis',
     noRefLinesHint: 'Belum ada garis target. Masukkan angka nilai lalu klik Tambah Garis.',
+    quickStatsHeading: 'Uji Statistik Cepat',
+    quickStatsHint: 'Butuh minimal 2 kelompok data atau 3 pasang X-Y numerik.',
+    addBracketBtn: '+ Bracket',
 
     annArrow: 'Panah',
     annBox: 'Kotak',
     annText: 'Teks',
+    annBracket: 'Bracket',
     annPlaceholder: 'Label anotasi',
 
     closeBtn: 'Tutup',
@@ -499,7 +515,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     sampleCardTitle: 'Sample Data',
     sampleCardSub: 'Ready-to-use dataset',
     pasteCardTitle: 'Paste Data',
-    pasteCardSub: 'Excel / Sheets / CSV',
+    pasteCardSub: 'Excel / CSV',
     scratchCardTitle: 'Start Blank',
     scratchCardSub: 'Empty X & Y table',
     resumeRecent: 'Resume recent:',
@@ -561,6 +577,10 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     typographyHeading: 'Typography, Labels & Anti-Overlap',
     chartTitleLabel: 'Title (CO_{2}, m^{2})',
     chartSubtitleLabel: 'Subtitle',
+    sourceNoteLabel: 'Source / Note',
+    sourceNotePlaceholder: 'Source: Lab Dataset 2026',
+    highlightCategoryLabel: 'Focus:',
+    highlightAllOption: 'All (Normal)',
     fontLabel: 'Font',
     textScaleLabel: 'Text:',
     scaleSmall: 'Small',
@@ -607,10 +627,14 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     refDashedLabel: 'Dashed Line',
     addRefLineBtn: 'Add Line',
     noRefLinesHint: 'No target lines yet. Enter a numeric value and click Add Line.',
+    quickStatsHeading: 'Quick Statistical Test',
+    quickStatsHint: 'Needs at least 2 numeric groups or 3 numeric X-Y pairs.',
+    addBracketBtn: '+ Bracket',
 
     annArrow: 'Arrow',
     annBox: 'Box',
     annText: 'Text',
+    annBracket: 'Bracket',
     annPlaceholder: 'Annotation label',
 
     closeBtn: 'Close',

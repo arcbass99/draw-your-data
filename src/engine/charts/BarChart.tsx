@@ -72,6 +72,20 @@ export function BarChart({
   const approxBandSlot =
     Math.max(80, bounds.width - leftMargin - rightMargin) / Math.max(1, categories.length);
   const displayLabels = categories.map(displayCategory);
+  const rawHighlight = chart.style.highlightedCategory?.trim() || null;
+  const activeHighlight =
+    rawHighlight && displayLabels.includes(rawHighlight) ? rawHighlight : null;
+  const getHighlightProps = (label: string) => {
+    if (!activeHighlight) {
+      return { state: undefined as 'focused' | 'dimmed' | undefined, opacity: 1, labelOpacity: 1 };
+    }
+    const isFocused = label === activeHighlight;
+    return {
+      state: (isFocused ? 'focused' : 'dimmed') as 'focused' | 'dimmed',
+      opacity: isFocused ? 1 : 0.25,
+      labelOpacity: isFocused ? 1 : 0.45,
+    };
+  };
   const bottomMargin = isHorizontal
     ? 62
     : computeXAxisBottomMargin(
@@ -311,6 +325,8 @@ export function BarChart({
         {/* Horizontal Bars */}
         {dataset.rows.map((row, rowIdx) => {
           const catKey = categories[rowIdx];
+          const catLabel = displayCategory(catKey);
+          const hl = getHighlightProps(catLabel);
           const groupY = catBand(catKey) ?? plotTop;
           const barH = Math.max(4, subBand.bandwidth());
 
@@ -327,7 +343,8 @@ export function BarChart({
               <g key={`${rowIdx}-${s.id}`}>
                 <path
                   data-bar-series={s.id}
-                  data-tooltip={`${displayCategory(catKey)} · ${s.name}: ${val}`}
+                  data-highlight-state={hl.state}
+                  data-tooltip={`${catLabel} · ${s.name}: ${val}`}
                   d={buildRoundedBarPath(
                     leftX,
                     by,
@@ -337,6 +354,7 @@ export function BarChart({
                     val >= 0 ? 'right' : 'left',
                   )}
                   fill={s.color}
+                  fillOpacity={hl.opacity}
                 />
                 {chart.style.dataLabels.enabled ? (
                   <text
@@ -344,6 +362,7 @@ export function BarChart({
                     y={by + barH / 2 + 4}
                     textAnchor={val >= 0 ? 'start' : 'end'}
                     fill={ink.primary}
+                    fillOpacity={hl.labelOpacity}
                     fontSize={fontSizeDataLabel}
                     fontWeight={600}
                   >
@@ -628,6 +647,8 @@ export function BarChart({
               <g key={s.id} data-stack-series={s.id}>
                 {layer.map((point, rowIdx) => {
                   const catKey = categories[rowIdx];
+                  const catLabel = displayCategory(catKey);
+                  const hl = getHighlightProps(catLabel);
                   const bx = xBand(catKey) ?? plotLeft;
                   const bw = Math.max(4, xBand.bandwidth());
                   const y0 = yAxis.scale(point[0]);
@@ -640,7 +661,8 @@ export function BarChart({
                     <g key={`${rowIdx}-${s.id}`}>
                       <path
                         data-bar-series={s.id}
-                        data-tooltip={`${displayCategory(catKey)} · ${s.name}: ${segVal}`}
+                        data-highlight-state={hl.state}
+                        data-tooltip={`${catLabel} · ${s.name}: ${segVal}`}
                         d={buildRoundedBarPath(
                           bx,
                           y1,
@@ -650,6 +672,7 @@ export function BarChart({
                           'up',
                         )}
                         fill={s.color}
+                        fillOpacity={hl.opacity}
                       />
                       {chart.style.dataLabels.enabled && barH >= 18 ? (
                         <text
@@ -657,6 +680,7 @@ export function BarChart({
                           y={y1 + barH / 2 + 4}
                           textAnchor="middle"
                           fill="#FFFFFF"
+                          fillOpacity={hl.labelOpacity}
                           fontSize={11.5}
                           fontWeight={600}
                         >
@@ -671,6 +695,8 @@ export function BarChart({
           })
         : dataset.rows.map((row, rowIdx) => {
             const catKey = categories[rowIdx];
+            const catLabel = displayCategory(catKey);
+            const hl = getHighlightProps(catLabel);
             const groupX = xBand(catKey) ?? plotLeft;
             const barW = Math.max(4, subBand.bandwidth());
 
@@ -687,7 +713,8 @@ export function BarChart({
                 <g key={`${rowIdx}-${s.id}`}>
                   <path
                     data-bar-series={s.id}
-                    data-tooltip={`${displayCategory(catKey)} · ${s.name}: ${val}`}
+                    data-highlight-state={hl.state}
+                    data-tooltip={`${catLabel} · ${s.name}: ${val}`}
                     d={buildRoundedBarPath(
                       bx,
                       topY,
@@ -697,6 +724,7 @@ export function BarChart({
                       val >= 0 ? 'up' : 'down',
                     )}
                     fill={s.color}
+                    fillOpacity={hl.opacity}
                   />
                   {chart.style.dataLabels.enabled ? (
                     <text
@@ -704,6 +732,7 @@ export function BarChart({
                       y={val >= 0 ? topY - 8 : topY + barH + 15}
                       textAnchor="middle"
                       fill={ink.primary}
+                      fillOpacity={hl.labelOpacity}
                       fontSize={12}
                       fontWeight={600}
                     >

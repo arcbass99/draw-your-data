@@ -342,34 +342,45 @@ export function ComboChart({
 
       {/* Bar layer (primary series) */}
       {barSeries
-        ? dataset.rows.map((row, idx) => {
-            const val = resolveVal(row[barSeries.id]);
-            if (val === null) return null;
-            if (yAxis.isLogActive && val <= 0) return null;
-            const bx = xBand(categories[idx]) ?? plotLeft;
-            const bw = Math.max(8, xBand.bandwidth());
-            const valY = yAxis.scale(val);
-            const topY = Math.min(baselineY, valY);
-            const barH = Math.max(1.5, Math.abs(baselineY - valY));
+        ? (() => {
+            const rawHighlight = chart.style.highlightedCategory?.trim() || null;
+            const allLabels = categories.map(displayCategory);
+            const activeHighlight =
+              rawHighlight && allLabels.includes(rawHighlight) ? rawHighlight : null;
+            return dataset.rows.map((row, idx) => {
+              const val = resolveVal(row[barSeries.id]);
+              if (val === null) return null;
+              if (yAxis.isLogActive && val <= 0) return null;
+              const catLabel = displayCategory(categories[idx]);
+              const isFocused = activeHighlight ? catLabel === activeHighlight : false;
+              const hlState = activeHighlight ? (isFocused ? 'focused' : 'dimmed') : undefined;
+              const fillOpacity = activeHighlight ? (isFocused ? 0.92 : 0.25) : 0.78;
+              const bx = xBand(categories[idx]) ?? plotLeft;
+              const bw = Math.max(8, xBand.bandwidth());
+              const valY = yAxis.scale(val);
+              const topY = Math.min(baselineY, valY);
+              const barH = Math.max(1.5, Math.abs(baselineY - valY));
 
-            return (
-              <path
-                key={`bar-${idx}`}
-                data-combo-bar={barSeries.id}
-                data-tooltip={`${displayCategory(categories[idx])} · ${barSeries.name}: ${val}`}
-                d={buildRoundedBarPath(
-                  bx,
-                  topY,
-                  bw,
-                  barH,
-                  chart.style.cornerRadius,
-                  val >= 0 ? 'up' : 'down',
-                )}
-                fill={barSeries.color}
-                fillOpacity={0.78}
-              />
-            );
-          })
+              return (
+                <path
+                  key={`bar-${idx}`}
+                  data-combo-bar={barSeries.id}
+                  data-highlight-state={hlState}
+                  data-tooltip={`${catLabel} · ${barSeries.name}: ${val}`}
+                  d={buildRoundedBarPath(
+                    bx,
+                    topY,
+                    bw,
+                    barH,
+                    chart.style.cornerRadius,
+                    val >= 0 ? 'up' : 'down',
+                  )}
+                  fill={barSeries.color}
+                  fillOpacity={fillOpacity}
+                />
+              );
+            });
+          })()
         : null}
 
       <ErrorBarsLayer bars={errorBars} />

@@ -152,6 +152,8 @@ export interface ChartStyle {
   fontScale?: ChartFontScale;
   /** Optional per-series (or per-slice on Pie/Donut) hex color overrides */
   seriesColors?: Record<string, string>;
+  /** Optional focused X category label for storytelling highlight (non-matching items dim) */
+  highlightedCategory?: string | null;
   showGrid: boolean;
   showTickMarks: boolean;
   cornerRadius: number;
@@ -201,6 +203,8 @@ export interface ChartConfig {
   type: ChartType;
   title: string;
   subtitle: string;
+  /** Optional footer source / methodological caption rendered inside #imd-export-root */
+  sourceNote?: string;
   /** Non-destructive display sort order by primary Y series */
   sortOrder?: ChartSortOrder;
   mapping: ChartMapping;
@@ -243,10 +247,22 @@ export interface FreeTextAnnotation {
   color?: string;
 }
 
+export interface SignificanceBracketAnnotation {
+  id: string;
+  type: 'significance-bracket';
+  x1: number;
+  x2: number;
+  y: number;
+  tickHeight?: number;
+  label: string;
+  color?: string;
+}
+
 export type Annotation =
   | CalloutArrowAnnotation
   | HighlightBoxAnnotation
-  | FreeTextAnnotation;
+  | FreeTextAnnotation
+  | SignificanceBracketAnnotation;
 
 export interface ProjectSchema {
   schemaVersion: SchemaVersion;

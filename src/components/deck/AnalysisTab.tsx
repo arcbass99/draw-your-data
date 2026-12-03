@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  FlaskConical,
   GitCommitHorizontal,
   Plus,
   RotateCcw,
@@ -18,6 +19,7 @@ import {
   extractChartNumericValues,
   resolveEffectiveDataset,
 } from '@/engine/stats/calculations';
+import { computeQuickInference } from '@/engine/stats/inference';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useUiStore } from '@/store/useUiStore';
 import { useT } from '@/i18n/translations';
@@ -39,6 +41,8 @@ export function AnalysisTab() {
   const { t, locale } = useT();
   const dataset = useProjectStore((s) => s.project.dataset);
   const charts = useProjectStore((s) => s.project.charts);
+  const canvasWidth = useProjectStore((s) => s.project.canvas.width);
+  const canvasHeight = useProjectStore((s) => s.project.canvas.height);
   const updateAxisScale = useProjectStore((s) => s.updateAxisScale);
   const updateSecondaryYAxis = useProjectStore((s) => s.updateSecondaryYAxis);
   const resetAxisScale = useProjectStore((s) => s.resetAxisScale);
@@ -46,8 +50,11 @@ export function AnalysisTab() {
   const updateChartAnalysis = useProjectStore((s) => s.updateChartAnalysis);
   const addReferenceLine = useProjectStore((s) => s.addReferenceLine);
   const removeReferenceLine = useProjectStore((s) => s.removeReferenceLine);
+  const addAnnotation = useProjectStore((s) => s.addAnnotation);
 
   const activeChartId = useUiStore((s) => s.activeChartId);
+  const setAnnotationMode = useUiStore((s) => s.setAnnotationMode);
+  const setSelectedAnnotationId = useUiStore((s) => s.setSelectedAnnotationId);
   const announceStatus = useUiStore((s) => s.announceStatus);
 
   const [refAxis, setRefAxis] = useState<'y' | 'x'>('y');
@@ -118,6 +125,11 @@ export function AnalysisTab() {
     if (!activeChart) return null;
     const effective = resolveEffectiveDataset(dataset);
     return computeSummaryStats(extractChartNumericValues(effective, activeChart));
+  }, [dataset, activeChart]);
+
+  const quickTest = useMemo(() => {
+    if (!activeChart) return null;
+    return computeQuickInference(dataset, activeChart);
   }, [dataset, activeChart]);
 
   if (!activeChart) return null;
@@ -578,7 +590,7 @@ export function AnalysisTab() {
           </div>
 
           {liveSummary ? (
-            <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-md bg-[var(--imd-bg-elevated)] px-2 py-1.5 font-mono text-[10.5px] text-[var(--imd-text-secondary)]">
+            <div className="imd-tabular-nums mt-1.5 grid grid-cols-3 gap-1 rounded-md bg-[var(--imd-bg-elevated)] px-2 py-1.5 font-mono text-[10.5px] text-[var(--imd-text-secondary)]">
               <span>n={liveSummary.n}</span>
               <span>μ={liveSummary.mean.toFixed(2)}</span>
               <span>Med={liveSummary.median.toFixed(2)}</span>
@@ -587,6 +599,76 @@ export function AnalysisTab() {
               <span>Max={liveSummary.max.toFixed(1)}</span>
             </div>
           ) : null}
+        </div>
+
+        {/* Client-Side Quick Statistical Inference (Welch's t-test, One-Way ANOVA, Pearson) */}
+        <div
+          data-quick-inference="true"
+          className="border-t border-[var(--imd-border-subtle)] pt-2"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--imd-text-primary)]">
+              <FlaskConical className="h-3.5 w-3.5 text-[var(--imd-accent)]" aria-hidden="true" />
+              <span>{t.quickStatsHeading}</span>
+            </span>
+            {quickTest ? (
+              <div className="flex items-center gap-1">
+                <span
+                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                    quickTest.stars === 'ns'
+                      ? 'bg-[var(--imd-bg-hover)] text-[var(--imd-text-muted)]'
+                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  {quickTest.stars}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id = `ann_sig_${Math.random().toString(36).slice(2, 7)}`;
+                    addAnnotation({
+                      id,
+                      type: 'significance-bracket',
+                      x1: Math.round(canvasWidth * 0.35),
+                      x2: Math.round(canvasWidth * 0.65),
+                      y: Math.round(canvasHeight * 0.22),
+                      tickHeight: 16,
+                      label: quickTest.stars,
+                    });
+                    setAnnotationMode(true);
+                    setSelectedAnnotationId(id);
+                    announceStatus(
+                      locale === 'en'
+                        ? `Significance bracket (${quickTest.stars}) added to canvas`
+                        : `Bracket signifikansi (${quickTest.stars}) ditambahkan ke kanvas`,
+                    );
+                  }}
+                  className="rounded border border-[var(--imd-accent)]/40 bg-[var(--imd-bg-active)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--imd-accent)] hover:bg-[var(--imd-accent)] hover:text-[var(--imd-accent-text)]"
+                >
+                  {t.addBracketBtn}
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          {quickTest ? (
+            <div className="imd-tabular-nums mt-1.5 rounded-md bg-[var(--imd-bg-elevated)] px-2 py-1.5 text-[11px]">
+              <div className="font-semibold text-[var(--imd-text-primary)]">
+                {quickTest.kind === 'one-way-anova'
+                  ? 'One-Way ANOVA'
+                  : quickTest.kind === 'welch-t'
+                    ? "Welch's t-test"
+                    : locale === 'en'
+                      ? 'Pearson Correlation'
+                      : 'Korelasi Pearson'}
+              </div>
+              <div className="mt-0.5 font-mono text-[10.5px] text-[var(--imd-text-secondary)]">
+                {quickTest.summaryLine} (N={quickTest.totalN})
+              </div>
+            </div>
+          ) : (
+            <p className="mt-1 text-[10.5px] text-[var(--imd-text-muted)]">{t.quickStatsHint}</p>
+          )}
         </div>
       </div>
 

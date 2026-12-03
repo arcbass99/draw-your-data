@@ -33,7 +33,18 @@ type DragTarget =
       origTo: { x: number; y: number };
     }
   | { kind: 'arrow-from'; id: string; startX: number; startY: number; origFrom: { x: number; y: number } }
-  | { kind: 'arrow-to'; id: string; startX: number; startY: number; origTo: { x: number; y: number } };
+  | { kind: 'arrow-to'; id: string; startX: number; startY: number; origTo: { x: number; y: number } }
+  | {
+      kind: 'bracket-move';
+      id: string;
+      startX: number;
+      startY: number;
+      origX1: number;
+      origX2: number;
+      origY: number;
+    }
+  | { kind: 'bracket-x1'; id: string; startX: number; startY: number; origX1: number; origY: number }
+  | { kind: 'bracket-x2'; id: string; startX: number; startY: number; origX2: number; origY: number };
 
 function clientToSvgPoint(
   svgEl: SVGSVGElement,
@@ -120,6 +131,22 @@ export function AnnotationLayer({ annotations, inkColor }: AnnotationLayerProps)
       } else if (drag.kind === 'arrow-to') {
         updateAnnotation(drag.id, {
           to: { x: Math.round(drag.origTo.x + dx), y: Math.round(drag.origTo.y + dy) },
+        });
+      } else if (drag.kind === 'bracket-move') {
+        updateAnnotation(drag.id, {
+          x1: Math.round(drag.origX1 + dx),
+          x2: Math.round(drag.origX2 + dx),
+          y: Math.round(drag.origY + dy),
+        });
+      } else if (drag.kind === 'bracket-x1') {
+        updateAnnotation(drag.id, {
+          x1: Math.round(drag.origX1 + dx),
+          y: Math.round(drag.origY + dy),
+        });
+      } else if (drag.kind === 'bracket-x2') {
+        updateAnnotation(drag.id, {
+          x2: Math.round(drag.origX2 + dx),
+          y: Math.round(drag.origY + dy),
         });
       }
     };
@@ -341,6 +368,115 @@ export function AnnotationLayer({ annotations, inkColor }: AnnotationLayerProps)
                     )
                   }
                 />
+              ) : null}
+            </g>
+          );
+        }
+
+        if (ann.type === 'significance-bracket') {
+          const left = Math.min(ann.x1, ann.x2);
+          const right = Math.max(ann.x1, ann.x2);
+          const tick = ann.tickHeight ?? 14;
+          const midX = (left + right) / 2;
+          const pathD = `M ${left} ${ann.y + tick} L ${left} ${ann.y} L ${right} ${ann.y} L ${right} ${ann.y + tick}`;
+
+          return (
+            <g
+              key={ann.id}
+              data-annotation-id={ann.id}
+              data-annotation-type="significance-bracket"
+            >
+              <g
+                style={{ cursor: 'move' }}
+                onPointerDown={(e) =>
+                  startDrag(
+                    e,
+                    (pt) => ({
+                      kind: 'bracket-move',
+                      id: ann.id,
+                      startX: pt.x,
+                      startY: pt.y,
+                      origX1: ann.x1,
+                      origX2: ann.x2,
+                      origY: ann.y,
+                    }),
+                    ann.id,
+                  )
+                }
+              >
+                {/* Invisible wider hit-target for effortless dragging */}
+                <path d={pathD} fill="none" stroke="transparent" strokeWidth={18} />
+                <path
+                  data-bracket-path="true"
+                  d={pathD}
+                  fill="none"
+                  stroke={stroke}
+                  strokeWidth={2.2}
+                  strokeLinecap="square"
+                />
+                <text
+                  x={midX}
+                  y={ann.y - 8}
+                  textAnchor="middle"
+                  fill={stroke}
+                  fontSize={17}
+                  fontWeight={700}
+                >
+                  {renderRichSvgText(ann.label)}
+                </text>
+              </g>
+
+              {isSelected ? (
+                <g>
+                  <circle
+                    data-editor-only="true"
+                    cx={ann.x1}
+                    cy={ann.y}
+                    r={7}
+                    fill="#FFFFFF"
+                    stroke="#2558F5"
+                    strokeWidth={2}
+                    style={{ cursor: 'ew-resize' }}
+                    onPointerDown={(e) =>
+                      startDrag(
+                        e,
+                        (pt) => ({
+                          kind: 'bracket-x1',
+                          id: ann.id,
+                          startX: pt.x,
+                          startY: pt.y,
+                          origX1: ann.x1,
+                          origY: ann.y,
+                        }),
+                        ann.id,
+                      )
+                    }
+                  />
+                  <circle
+                    data-editor-only="true"
+                    cx={ann.x2}
+                    cy={ann.y}
+                    r={7}
+                    fill="#2558F5"
+                    stroke="#FFFFFF"
+                    strokeWidth={2}
+                    style={{ cursor: 'ew-resize' }}
+                    onPointerDown={(e) =>
+                      startDrag(
+                        e,
+                        (pt) => ({
+                          kind: 'bracket-x2',
+                          id: ann.id,
+                          startX: pt.x,
+                          startY: pt.y,
+                          origX2: ann.x2,
+                          origY: ann.y,
+                        }),
+                        ann.id,
+                      )
+                    }
+                  />
+                </g>
               ) : null}
             </g>
           );

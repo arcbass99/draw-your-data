@@ -32,6 +32,7 @@ import {
   type YAxisScaleConfig,
 } from '@/types/project';
 import { DEFAULT_SAMPLE_DATASET, SAMPLE_DATASETS } from '@/presets/sampleData';
+import { STUDIO_TEMPLATES, type StudioTemplateId } from '@/presets/templates';
 import { STYLE_PRESETS } from '@/presets/styles';
 import {
   detectDecimalSeparator,
@@ -229,6 +230,7 @@ export interface ProjectStoreState extends TrackedProjectSlice {
   setCanvasBackground: (background: CanvasBackground) => void;
   setLayoutMode: (layoutMode: CanvasLayoutMode) => void;
   loadSampleData: (sampleId?: string) => void;
+  loadTemplatePreset: (templateId: StudioTemplateId) => void;
   startFromScratch: () => void;
   importDataset: (dataset: Dataset, projectName?: string) => void;
   updateCellValue: (rowIndex: number, columnId: string, value: CellValue) => void;
@@ -246,7 +248,10 @@ export interface ProjectStoreState extends TrackedProjectSlice {
   setMissingValuePolicy: (policy: MissingValuePolicy) => void;
   setReplicateOptions: (patch: { replicateMode?: boolean; errorMetric?: ErrorMetric }) => void;
   setChartType: (chartId: string, chartType: ChartType) => void;
-  updateChartMeta: (chartId: string, patch: { title?: string; subtitle?: string }) => void;
+  updateChartMeta: (
+    chartId: string,
+    patch: { title?: string; subtitle?: string; sourceNote?: string },
+  ) => void;
   updateChartMapping: (chartId: string, mapping: Partial<ChartMapping>) => void;
   updateAxisScale: <A extends 'x' | 'y'>(
     chartId: string,
@@ -389,6 +394,78 @@ export const useProjectStore = create<ProjectStoreState>()(
               },
               dataset: clonedDataset,
               charts: [primaryChart, ...state.project.charts.slice(1)],
+            }),
+          };
+        }),
+
+      loadTemplatePreset: (templateId) =>
+        set((state) => {
+          const tpl =
+            STUDIO_TEMPLATES.find((item) => item.id === templateId) ?? STUDIO_TEMPLATES[0];
+          const sample =
+            SAMPLE_DATASETS.find((item) => item.id === tpl.sampleId) ?? DEFAULT_SAMPLE_DATASET;
+          const dims = ASPECT_RATIO_DIMENSIONS[tpl.aspectRatio];
+          const clonedDataset: Dataset = {
+            columns: sample.dataset.columns.map((c) => ({ ...c })),
+            rows: sample.dataset.rows.map((r) => ({ ...r })),
+            options: {
+              ...sample.dataset.options,
+              ...(tpl.datasetOptionsPatch ?? {}),
+            },
+          };
+
+          const baseChart = createDefaultChart(0, {
+            ...sample.chartPatch,
+            id: state.project.charts[0]?.id ?? 'chart_1',
+            slotIndex: 0,
+            type: tpl.chartType,
+            title: tpl.title ?? sample.chartPatch.title ?? tpl.projectName,
+            subtitle: tpl.subtitle ?? sample.chartPatch.subtitle ?? '',
+            sourceNote: tpl.sourceNote,
+          });
+
+          const primaryChart: ChartConfig = {
+            ...baseChart,
+            scales: {
+              ...baseChart.scales,
+              y: {
+                ...baseChart.scales.y,
+                mode: getDefaultYScaleMode(tpl.chartType),
+              },
+            },
+            style: {
+              ...baseChart.style,
+              ...tpl.stylePatch,
+              dataLabels: {
+                ...baseChart.style.dataLabels,
+                ...(tpl.stylePatch.dataLabels ?? {}),
+              },
+            },
+            analysis: {
+              ...baseChart.analysis,
+              ...(tpl.analysisPatch ?? {}),
+            },
+          };
+
+          return {
+            hasStarted: true,
+            project: touchProject({
+              ...state.project,
+              meta: {
+                ...state.project.meta,
+                name: tpl.projectName,
+              },
+              canvas: {
+                ...state.project.canvas,
+                aspectRatio: tpl.aspectRatio,
+                width: dims.width,
+                height: dims.height,
+                layoutMode: 'single',
+                background: { ...tpl.background },
+              },
+              dataset: clonedDataset,
+              charts: [primaryChart],
+              annotations: tpl.annotations ? tpl.annotations.map((a) => ({ ...a })) : [],
             }),
           };
         }),
